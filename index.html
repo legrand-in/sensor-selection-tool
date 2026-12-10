@@ -218,6 +218,25 @@
                         </div>
                     </div>
 
+                    <!-- 0B. MRP Range Filter -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+                            MRP Range (₹)
+                        </label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="relative">
+                                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 font-mono text-xs text-slate-400">₹</span>
+                                <input type="number" id="minMrpInput" min="0" step="100" placeholder="Min MRP"
+                                    class="w-full min-h-[42px] pl-6 pr-2 py-1.5 font-mono text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder:font-sans placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                            </div>
+                            <div class="relative">
+                                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 font-mono text-xs text-slate-400">₹</span>
+                                <input type="number" id="maxMrpInput" min="0" step="100" placeholder="Max MRP"
+                                    class="w-full min-h-[42px] pl-6 pr-2 py-1.5 font-mono text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder:font-sans placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- 1. Search by Cat. No. or Keyword -->
                     <div>
                         <label for="searchInput" class="block text-xs font-semibold text-slate-700 mb-1.5">
@@ -237,18 +256,22 @@
                         </label>
                         <select id="applicationSelect"
                             class="w-full min-h-[44px] px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
-                            <option value="ALL">All Applications (16 Sensors)</option>
+                            <option value="ALL">All Applications (29 Sensors)</option>
                             <optgroup label="Small, Medium & Large Spaces">
                                 <option value="Meeting Room">Meeting Room</option>
-                                <option value="Washroom">Washroom</option>
+                                <option value="Closed Cabin">Closed Cabin</option>
+                                <option value="Open Workstation">Open Workstation</option>
+                                <option value="Classroom">Classroom</option>
+                                <option value="Washroom">Washroom / Restroom</option>
                                 <option value="Residential Space">Residential Space</option>
-                                <option value="Corridor">Corridor</option>
-                                <option value="Passage Ways">Passage Ways</option>
-                                <option value="Office">Office</option>
+                                <option value="Corridor">Corridor / Long Corridor</option>
+                                <option value="Passage Ways">Passage Ways / Hallways</option>
+                                <option value="Office">Office / Open Space</option>
                                 <option value="Commercial Indoor">Commercial Indoor</option>
                             </optgroup>
                             <optgroup label="Outdoor / Semi-Outdoor">
-                                <option value="Staircase">Staircase</option>
+                                <option value="Staircase">Staircase / Lobby</option>
+                                <option value="Parking Space">Parking Space</option>
                                 <option value="Outdoor Walls">Outdoor Walls</option>
                                 <option value="Ceiling Mounted Indoor/Outdoor">Ceiling Mounted Indoor/Outdoor</option>
                             </optgroup>
@@ -299,8 +322,9 @@
                             <option value="20">IP20 or higher (Indoor Dry)</option>
                             <option value="40">IP40 or higher (Protected Indoor)</option>
                             <option value="41">IP41 or higher (Drip Proof)</option>
+                            <option value="42">IP42 or higher (Wall / Angled Drip)</option>
                             <option value="55">IP55 or higher (Semi-Outdoor / Dust & Jet)</option>
-                            <option value="65">IP65 (Weatherproof / Batten)</option>
+                            <option value="65">IP65 (Weatherproof / Batten / Highbay)</option>
                         </select>
                     </div>
 
@@ -330,7 +354,7 @@
                         </div>
                     </div>
 
-                    <!-- 8. Target Installation Height -->
+                    <!-- 8. Target Installation Height (1.5m to 10m) -->
                     <div class="pt-1">
                         <div class="flex items-center justify-between mb-2">
                             <label for="heightRange" class="text-xs font-semibold text-slate-700">
@@ -340,13 +364,13 @@
                                 Any Height
                             </span>
                         </div>
-                        <input type="range" id="heightRange" min="1.0" max="12.0" step="0.5" value="1.0"
+                        <input type="range" id="heightRange" min="1.5" max="10.0" step="0.5" value="1.5"
                             class="w-full h-2 bg-slate-200 rounded-lg appearance-none accent-emerald-600 cursor-pointer">
                         <div class="relative h-4 text-[10px] text-slate-400 font-mono mt-1.5 select-none">
-                            <span class="absolute left-0">Any</span>
-                            <span class="absolute -translate-x-1/2" style="left: 13.6%;">2.5m</span>
-                            <span class="absolute -translate-x-1/2" style="left: 45.5%;">6.0m</span>
-                            <span class="absolute right-0">12.0m</span>
+                            <span class="absolute left-0">Any (1.5m)</span>
+                            <span class="absolute -translate-x-1/2" style="left: 23.5%;">3.5m</span>
+                            <span class="absolute -translate-x-1/2" style="left: 52.9%;">6.0m</span>
+                            <span class="absolute right-0">10.0m</span>
                         </div>
                     </div>
 
@@ -360,13 +384,13 @@
                                 Any Span
                             </span>
                         </div>
-                        <input type="range" id="diameterRange" min="0" max="26" step="1" value="0"
+                        <input type="range" id="diameterRange" min="0" max="40" step="1" value="0"
                             class="w-full h-2 bg-slate-200 rounded-lg appearance-none accent-emerald-600 cursor-pointer">
                         <div class="relative h-4 text-[10px] text-slate-400 font-mono mt-1.5 select-none">
                             <span class="absolute left-0">Any</span>
-                            <span class="absolute -translate-x-1/2" style="left: 30.8%;">8m</span>
-                            <span class="absolute -translate-x-1/2" style="left: 61.5%;">16m</span>
-                            <span class="absolute right-0">26m</span>
+                            <span class="absolute -translate-x-1/2" style="left: 25%;">10m</span>
+                            <span class="absolute -translate-x-1/2" style="left: 60%;">24m</span>
+                            <span class="absolute right-0">40m</span>
                         </div>
                     </div>
                 </div>
@@ -374,7 +398,7 @@
                 <!-- Mobile Drawer Apply Button -->
                 <div class="lg:hidden p-4 border-t border-slate-200 bg-slate-50 shrink-0">
                     <button onclick="closeMobileFilterDrawer()" class="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition cursor-pointer">
-                        Show Matching Sensors (<span id="drawerResultCount">16</span>)
+                        Show Matching Sensors (<span id="drawerResultCount">29</span>)
                     </button>
                 </div>
             </aside>
@@ -385,7 +409,7 @@
                 <!-- Results Toolbar & Active Status -->
                 <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200 shadow-xs">
                     <div class="flex items-center gap-2.5 flex-wrap">
-                        <span id="resultsCount" class="text-sm font-bold text-slate-900">Showing 16 of 16 Sensors</span>
+                        <span id="resultsCount" class="text-sm font-bold text-slate-900">Showing 29 of 29 Sensors</span>
                         <span id="activeFilterIndicator" class="hidden text-xs font-medium px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800">
                             Filtered
                         </span>
@@ -398,6 +422,8 @@
                         <label for="sortSelect" class="text-xs font-medium text-slate-500 shrink-0">Sort by:</label>
                         <select id="sortSelect" class="flex-1 sm:flex-initial min-h-[40px] text-xs font-semibold bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                             <option value="cat_asc">Catalogue No. (Default)</option>
+                            <option value="mrp_asc">MRP (Low → High)</option>
+                            <option value="mrp_desc">MRP (High → Low)</option>
                             <option value="height_desc">Installation Height (High → Low)</option>
                             <option value="coverage_desc">Coverage Area (Large → Small)</option>
                             <option value="ip_desc">IP Rating (High → Low)</option>
@@ -417,7 +443,7 @@
                     </div>
                     <h3 class="text-base font-bold text-slate-900 mb-1">No Matching Legrand Sensors Found</h3>
                     <p class="text-sm text-slate-500 max-w-md mx-auto mb-5">
-                        Try relaxing your IP rating, ceiling height, or application filters to view compatible models from the LMS catalogue.
+                        Try relaxing your MRP range, IP rating, ceiling height, or application filters to view compatible models from the LMS catalogue.
                     </p>
                     <button onclick="resetAllFilters()" class="min-h-[44px] px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg shadow-sm transition cursor-pointer">
                         Reset All Filters
@@ -479,11 +505,11 @@
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
                     <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-3">
                         <div class="text-[11px] font-semibold text-amber-800 uppercase">MRP</div>
-                        <div id="dsQuickMrp" class="font-mono text-xs sm:text-sm font-extrabold text-amber-950 mt-0.5">₹10,000</div>
+                        <div id="dsQuickMrp" class="font-mono text-xs sm:text-sm font-extrabold text-amber-950 mt-0.5">₹5,370</div>
                     </div>
                     <div class="bg-emerald-50/90 border border-emerald-200 rounded-xl p-3">
                         <div id="dsQuickNetLabel" class="text-[11px] font-semibold text-emerald-800 uppercase">Net Value</div>
-                        <div id="dsQuickNet" class="font-mono text-xs sm:text-sm font-extrabold text-emerald-950 mt-0.5">₹10,000</div>
+                        <div id="dsQuickNet" class="font-mono text-xs sm:text-sm font-extrabold text-emerald-950 mt-0.5">₹5,370</div>
                     </div>
                     <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
                         <div class="text-[11px] font-semibold text-slate-500 uppercase">Mounting</div>
@@ -532,7 +558,7 @@
                     <i class="fa-solid fa-circle-info text-amber-600 mt-0.5"></i>
                     <div class="text-xs text-amber-900">
                         <strong class="font-bold">IR Remote Configurator Compatibility (Cat. No. 048475):</strong>
-                        <span id="dsRemoteText">Supports wireless commissioning via Legrand GREEN-I-GI-REM-INFRARED remote (Lux steps ±50 lux up to 2000 lux, Time Delay 30s to 60m, Pulse mode, 3-level Sensitivity, and 10-min Test Mode).</span>
+                        <span id="dsRemoteText">Supports wireless commissioning via Legrand IR configurator remote (Lux steps, Time Delay, Walkthrough / Test Mode, and Sensitivity settings).</span>
                     </div>
                 </div>
             </div>
@@ -589,8 +615,20 @@
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            <div class="p-5 sm:p-6 space-y-3 text-xs sm:text-sm max-h-[80vh] overflow-y-auto">
-                <p class="text-slate-600">Universal handheld IR remote configurator for Legrand Green-i presence & motion sensors (Catalogue Page 12).</p>
+            <div class="p-5 sm:p-6 space-y-4 text-xs sm:text-sm max-h-[82vh] overflow-y-auto">
+                <!-- Pricing Banner for Remote 048475 -->
+                <div class="flex items-center justify-between gap-3 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
+                    <div>
+                        <span class="text-[10px] uppercase font-bold text-amber-800 block">Remote MRP</span>
+                        <span id="remoteMrpDisplay" class="font-mono text-base font-extrabold text-amber-950">₹4,336</span>
+                    </div>
+                    <div class="text-right">
+                        <span id="remoteNetLabel" class="text-[10px] uppercase font-bold text-emerald-800 block">Net Value</span>
+                        <span id="remoteNetDisplay" class="font-mono text-base font-extrabold text-emerald-700">₹4,336</span>
+                    </div>
+                </div>
+
+                <p class="text-slate-600">Universal handheld IR remote configurator for Legrand Green-i presence & motion sensors.</p>
                 <div class="border border-slate-200 rounded-xl overflow-hidden">
                     <table class="w-full text-left border-collapse">
                         <tbody class="divide-y divide-slate-200">
@@ -603,6 +641,16 @@
                         </tbody>
                     </table>
                 </div>
+
+                <!-- Instruction Manual Link -->
+                <div class="pt-1 flex justify-end">
+                    <a href="https://assets.legrand.com/pim/NP-FT-GT/LE17018AD.pdf" target="_blank" rel="noopener noreferrer"
+                        class="min-h-[42px] w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-legrand-red hover:bg-red-700 text-white text-xs font-bold shadow-sm transition">
+                        <i class="fa-solid fa-file-pdf"></i>
+                        <span>Instruction Manual (LE17018AD.pdf)</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                    </a>
+                </div>
             </div>
         </div>
     </div>
@@ -610,13 +658,19 @@
     <!-- Embedded Dataset & Application Logic -->
     <script>
         /**
-- Complete, verified dataset of all 16 Legrand LMS Sensors
-- Edit `mrp` per sensor below as needed
+         * Complete, verified dataset of all 29 Legrand LMS Sensors
+         * MRPs & Datasheets synced from Datasheet sensors.xlsx & Legrand LMS Brochure
          */
+        const REMOTE_CONFIG = {
+            catNo: "048475",
+            mrp: 4336,
+            manualUrl: "https://assets.legrand.com/pim/NP-FT-GT/LE17018AD.pdf"
+        };
+
         const SENSORS_DATA = [
             {
                 catNo: "048736",
-                mrp: 10000,
+                mrp: 2828,
                 name: "PIR 360° Motion Sensor – Auto ON/OFF",
                 category: "Small, Large & Medium Space",
                 mounting: "Surface (Ceiling)",
@@ -651,7 +705,7 @@
             },
             {
                 catNo: "048737",
-                mrp: 10000,
+                mrp: 2538,
                 name: "PIR 360° Motion Sensor",
                 category: "Small, Large & Medium Space",
                 mounting: "Recessed (Ceiling)",
@@ -686,7 +740,7 @@
             },
             {
                 catNo: "048738",
-                mrp: 10000,
+                mrp: 4238,
                 name: "Microwave PIR 360° Motion Sensor",
                 category: "Small, Large & Medium Space",
                 mounting: "Recessed (Ceiling)",
@@ -720,8 +774,43 @@
                 datasheetUrl: "https://assets.legrand.com/pim/NP-FT-GT/000000693EN_1.pdf"
             },
             {
+                catNo: "048804",
+                mrp: 16472,
+                name: "Stand-Alone PIR 360° Double-Output Presence Sensor",
+                category: "Working Area (Open Workstation / Small Open Room)",
+                mounting: "Recessed (Ceiling)",
+                mountingCategory: "Recessed",
+                loadType: "ON/OFF",
+                ipRating: "IP20",
+                ipNumeric: 20,
+                heightMin: 2.2,
+                heightMax: 3.5,
+                heightNominal: 2.5,
+                heightDisplay: "Standard 2.5 m (Recessed ceiling; surface mount via 048875)",
+                detectionAngle: 360,
+                detectionShape: "Circular",
+                coverageDiameterM: 8,
+                coverageLengthM: 8,
+                coverageAreaSqM: 50.3,
+                detectionAreaDisplay: "360° detection; Radial Ø 5 m, Tangential Ø 8 m at 2.5 m height",
+                sensingTech: "PIR",
+                applications: ["Open Workstation", "Meeting Room", "Closed Cabin", "Office", "Commercial Indoor"],
+                controlOptions: "Occupancy, Vacancy, Walk-through, Daylight control",
+                relayOutput: "Double ON/OFF relay output",
+                loadOnOutput: "2000 W – Halogen, 500 VA – LED",
+                configOption: "Two-way configuration via IR Remote Configurator",
+                irRemoteCompatible: true,
+                wiringTerminals: "Terminal block connection",
+                standbyConsumption: "0.8 W",
+                timeDelay: "5 seconds to 59 minutes 59 seconds",
+                luxThreshold: "5 – 1275 lux adjustable",
+                zeroCrossing: "Yes (zero-crossing relay switching)",
+                datasheetPage: 6,
+                datasheetUrl: "https://assets.legrand.com/pim/NP-FT-GT/S000074405EN_3.pdf"
+            },
+            {
                 catNo: "048806",
-                mrp: 10000,
+                mrp: 14178,
                 name: "Dual Tech Detector Switch",
                 category: "Small, Large & Medium Space",
                 mounting: "Recessed (Ceiling)",
@@ -732,31 +821,136 @@
                 heightMin: 2.5,
                 heightMax: 6.0,
                 heightNominal: 6.0,
-                heightDisplay: "Typically 2.5 m to 6 m",
+                heightDisplay: "Typically 2.5 m to 6 m (2.5 m standard)",
                 detectionAngle: 360,
                 detectionShape: "Circular",
                 coverageDiameterM: 13,
                 coverageLengthM: 13,
                 coverageAreaSqM: 150,
-                detectionAreaDisplay: "360° ceiling detection; Ø 13 m / up to ~150 m²",
+                detectionAreaDisplay: "360° ceiling detection; Ø 11–13 m / up to ~150 m²",
                 sensingTech: "Dual Tech (PIR + Ultrasonic)",
-                applications: ["Meeting Room", "Washroom", "Corridor", "Passage Ways", "Office", "Commercial Indoor"],
-                controlOptions: "Auto ON / Auto OFF, Manual ON / Auto OFF, walkthrough mode, remote control via IR configurator",
-                relayOutput: "Normally Open (NO) contact connected to phase",
-                loadOnOutput: "Up to 2000 W (incandescent/halogen), supports fluorescent & LED loads",
-                configOption: "Infrared remote + mobile app (Legrand Close Up) configuration tools",
+                applications: ["Meeting Room", "Closed Cabin", "Classroom", "Washroom", "Corridor", "Passage Ways", "Office", "Commercial Indoor"],
+                controlOptions: "Occupancy, Vacancy, Walk-through, Daylight control, Remote control via IR configurator",
+                relayOutput: "Normally Open (NO) contact connected to phase (Single output)",
+                loadOnOutput: "2000 W – Halogen, 500 VA – LED, supports fluorescent loads",
+                configOption: "Two-way Infrared remote + mobile app (Legrand Close Up) configuration tools",
                 irRemoteCompatible: true,
                 wiringTerminals: "Automatic terminals, 4 terminals; capacity: 2 x 2.5 mm²",
-                standbyConsumption: "N/A",
-                timeDelay: "0 sec to 59 min 59 sec (default 15 min)",
-                luxThreshold: "Adjustable 20 – 1275 lux (default 500 lux)",
+                standbyConsumption: "0.8 W",
+                timeDelay: "5 sec to 59 min 59 sec (default 15 min)",
+                luxThreshold: "Adjustable 5 – 1275 lux (default 500 lux)",
                 zeroCrossing: "No (standard relay switching)",
-                datasheetPage: 5,
+                datasheetPage: 8,
                 datasheetUrl: "https://assets.legrand.com/pim/NP-FT-GT/S000073480EN_2.pdf"
             },
             {
+                catNo: "048807",
+                mrp: 14500,
+                name: "Stand-Alone PIR 360° Passage Area Motion Sensor",
+                category: "Passage Area (Hall / Lobby / Stairways / Hallways)",
+                mounting: "Recessed (Ceiling)",
+                mountingCategory: "Recessed",
+                loadType: "ON/OFF",
+                ipRating: "IP20",
+                ipNumeric: 20,
+                heightMin: 2.2,
+                heightMax: 3.5,
+                heightNominal: 2.5,
+                heightDisplay: "Standard 2.5 m (Indoor ceiling)",
+                detectionAngle: 360,
+                detectionShape: "Circular",
+                coverageDiameterM: 8,
+                coverageLengthM: 8,
+                coverageAreaSqM: 50.3,
+                detectionAreaDisplay: "360° detection; Radial Ø 4 m, Tangential Ø 8 m at 2.5 m height",
+                sensingTech: "PIR",
+                applications: ["Staircase", "Corridor", "Passage Ways", "Commercial Indoor"],
+                controlOptions: "Occupancy, Vacancy, Walk-through, Daylight control",
+                relayOutput: "Single ON/OFF relay output",
+                loadOnOutput: "2000 W – Halogen, 500 VA – LED",
+                configOption: "Two-way configuration via IR Remote",
+                irRemoteCompatible: true,
+                wiringTerminals: "Terminal block connection",
+                standbyConsumption: "0.4 W",
+                timeDelay: "5 seconds to 59 minutes 59 seconds",
+                luxThreshold: "5 – 1275 lux adjustable",
+                zeroCrossing: "Yes (zero-crossing relay switching)",
+                datasheetPage: 11,
+                datasheetUrl: "https://assets.legrand.com/pim/NP-FT-GT/S000100487EN_2.pdf"
+            },
+            {
+                catNo: "048817",
+                mrp: 16190,
+                name: "Stand-Alone PIR 360° Long Corridor Motion Sensor",
+                category: "Passage Area (Hallway / Long Corridor)",
+                mounting: "Recessed (Ceiling)",
+                mountingCategory: "Recessed",
+                loadType: "ON/OFF",
+                ipRating: "IP20",
+                ipNumeric: 20,
+                heightMin: 2.2,
+                heightMax: 4.0,
+                heightNominal: 2.5,
+                heightDisplay: "Standard 2.5 m (Indoor ceiling)",
+                detectionAngle: 360,
+                detectionShape: "Rectangular",
+                coverageDiameterM: 16,
+                coverageLengthM: 24,
+                coverageAreaSqM: 120,
+                detectionAreaDisplay: "360° corridor pattern; Radial 16 × 3 m, Tangential 24 m at 2.5 m height",
+                sensingTech: "PIR",
+                applications: ["Corridor", "Passage Ways", "Commercial Indoor"],
+                controlOptions: "Occupancy, Vacancy, Walk-through, Daylight control",
+                relayOutput: "Single ON/OFF relay output",
+                loadOnOutput: "2000 W – Halogen, 500 VA – LED",
+                configOption: "Two-way configuration via IR Remote",
+                irRemoteCompatible: true,
+                wiringTerminals: "Terminal block connection",
+                standbyConsumption: "0.4 W",
+                timeDelay: "5 seconds to 59 minutes 59 seconds",
+                luxThreshold: "5 – 1275 lux adjustable",
+                zeroCrossing: "Yes (zero-crossing relay switching)",
+                datasheetPage: 13,
+                datasheetUrl: "https://assets.legrand.com/pim/NP-FT-GT/S000072383EN_3.pdf"
+            },
+            {
+                catNo: "048899",
+                mrp: 6612,
+                name: "Stand-Alone ECO1 PIR 360° Ceiling Motion Sensor (IP41)",
+                category: "Working Area (Restrooms / Powder Room / Small Room)",
+                mounting: "Recessed (Ceiling)",
+                mountingCategory: "Recessed",
+                loadType: "ON/OFF",
+                ipRating: "IP41",
+                ipNumeric: 41,
+                heightMin: 2.2,
+                heightMax: 3.5,
+                heightNominal: 2.5,
+                heightDisplay: "Standard 2.5 m (Indoor ceiling; surface mount with 048875)",
+                detectionAngle: 360,
+                detectionShape: "Circular",
+                coverageDiameterM: 8,
+                coverageLengthM: 8,
+                coverageAreaSqM: 50.3,
+                detectionAreaDisplay: "360° detection; Radial Ø 4 m, Tangential Ø 8 m at 2.5 m height",
+                sensingTech: "PIR",
+                applications: ["Washroom", "Open Workstation", "Meeting Room", "Residential Space", "Commercial Indoor"],
+                controlOptions: "Occupancy, Daylight control",
+                relayOutput: "Single ON/OFF relay output",
+                loadOnOutput: "2000 W – Halogen, 250 VA – LED",
+                configOption: "Manual adjustment via Trim Pot (potentiometers)",
+                irRemoteCompatible: false,
+                wiringTerminals: "Screw terminals (3-wire with neutral)",
+                standbyConsumption: "0.7 W",
+                timeDelay: "5 seconds to 30 minutes",
+                luxThreshold: "1 – 1000 lux adjustable",
+                zeroCrossing: "No (standard relay switching)",
+                datasheetPage: 7,
+                datasheetUrl: "https://assets.legrand.com/pim/NP-FT-GT/F00963FR-03.pdf"
+            },
+            {
                 catNo: "048450",
-                mrp: 10000,
+                mrp: 5370,
                 name: "GREEN-I GI-SRW Standard Recessed ON/OFF Presence Sensor",
                 category: "Small, Large & Medium Space",
                 mounting: "Recessed (Ceiling)",
@@ -791,7 +985,7 @@
             },
             {
                 catNo: "048451",
-                mrp: 10000,
+                mrp: 7290,
                 name: "GREEN-I GI-SRW-D Standard Recessed DALI Sensor",
                 category: "Small, Large, Medium & Outdoor/Semi-Outdoor",
                 mounting: "Recessed (Ceiling)",
@@ -826,7 +1020,7 @@
             },
             {
                 catNo: "048452",
-                mrp: 10000,
+                mrp: 5412,
                 name: "GREEN-I GI-SSW Standard Surface ON/OFF Presence Sensor",
                 category: "Small, Large & Medium Space",
                 mounting: "Surface (Ceiling)",
@@ -861,7 +1055,7 @@
             },
             {
                 catNo: "048458",
-                mrp: 10000,
+                mrp: 7858,
                 name: "GREEN-I GI-ISW Wall IP55 ON/OFF Lighting Control Sensor",
                 category: "Small, Medium, Large & Outdoor/Semi-Outdoor",
                 mounting: "Surface (Wall)",
@@ -896,7 +1090,7 @@
             },
             {
                 catNo: "048460",
-                mrp: 10000,
+                mrp: 7606,
                 name: "GREEN-I GI-IMW IP55 ON/OFF Lighting Control Sensor",
                 category: "Outdoor / Semi-Outdoor",
                 mounting: "Surface (Ceiling)",
@@ -931,7 +1125,7 @@
             },
             {
                 catNo: "048462",
-                mrp: 10000,
+                mrp: 7126,
                 name: "GREEN-I GI-MRW Mini Recessed ON/OFF Lighting Control Sensor",
                 category: "Small, Large & Medium Space",
                 mounting: "Recessed (Ceiling)",
@@ -966,7 +1160,7 @@
             },
             {
                 catNo: "048463",
-                mrp: 10000,
+                mrp: 8762,
                 name: "GREEN-I GI-MRW-D Mini Recessed DALI Lighting Control Sensor",
                 category: "Small, Large & Medium Space",
                 mounting: "Recessed (Ceiling)",
@@ -1001,7 +1195,7 @@
             },
             {
                 catNo: "048466",
-                mrp: 10000,
+                mrp: 7860,
                 name: "GREEN-I GI-CRW Corridor Recessed ON/OFF Lighting Control Sensor",
                 category: "Large & Medium Space (Corridors)",
                 mounting: "Recessed (Ceiling)",
@@ -1036,7 +1230,7 @@
             },
             {
                 catNo: "048468",
-                mrp: 10000,
+                mrp: 7882,
                 name: "GREEN-I GI-CSW Corridor Surface ON/OFF Lighting Control Sensor",
                 category: "Large & Medium Space (Corridors)",
                 mounting: "Surface (Ceiling)",
@@ -1065,13 +1259,13 @@
                 standbyConsumption: "0.1 W",
                 timeDelay: "10 sec to 30 min (extendable via remote)",
                 luxThreshold: "5 to 2000 lux",
-                zeroCrossing: "Yes (relay switches loads at zero crossing)",
+                zeroCrossing: "Yes (relay switches at zero crossing)",
                 datasheetPage: 10,
                 datasheetUrl: "https://assets.legrand.com/pim/NP-FT-GT/000000683_EN-03.pdf"
             },
             {
                 catNo: "048470",
-                mrp: 10000,
+                mrp: 6888,
                 name: "GREEN-I GI-BOW Batten Mount ON/OFF Sensor",
                 category: "Small, Medium, Large, Outdoor & High Ceiling",
                 mounting: "Batten Mounted",
@@ -1106,7 +1300,7 @@
             },
             {
                 catNo: "048471",
-                mrp: 10000,
+                mrp: 9852,
                 name: "GREEN-I GI-HRW Highbay Recessed ON/OFF Lighting Control Sensor",
                 category: "High Ceiling Areas",
                 mounting: "Recessed (Ceiling)",
@@ -1141,7 +1335,7 @@
             },
             {
                 catNo: "048473",
-                mrp: 10000,
+                mrp: 10210,
                 name: "GREEN-I GI-HRW Highbay Surface ON/OFF Lighting Control Sensor",
                 category: "High Ceiling Areas",
                 mounting: "Surface (Ceiling)",
@@ -1173,12 +1367,329 @@
                 zeroCrossing: "Yes (relay switches at zero crossing)",
                 datasheetPage: 11,
                 datasheetUrl: "https://assets.legrand.com/pim/NP-FT-GT/000000681_EN-02.pdf"
+            },
+            {
+                catNo: "048916",
+                mrp: "xyz",
+                name: "Stand-Alone Dual Tech 180° Double-Output Wall Presence Sensor",
+                category: "Working Area (Open Space / Classroom / Meeting Room / Closed Cabin)",
+                mounting: "Surface (Wall)",
+                mountingCategory: "Surface",
+                loadType: "ON/OFF",
+                ipRating: "IP20",
+                ipNumeric: 20,
+                heightMin: 2.0,
+                heightMax: 3.0,
+                heightNominal: 2.5,
+                heightDisplay: "Standard 2.5 m (Indoor wall mounting)",
+                detectionAngle: 180,
+                detectionShape: "Rectangular",
+                coverageDiameterM: 6,
+                coverageLengthM: 15,
+                coverageAreaSqM: 90,
+                detectionAreaDisplay: "180° wall detection; Radial 4 × 5 m, Tangential 6 × 15 m at 2.5 m height",
+                sensingTech: "Dual Tech (PIR + Ultrasonic)",
+                applications: ["Meeting Room", "Closed Cabin", "Classroom", "Office", "Commercial Indoor"],
+                controlOptions: "Occupancy, Vacancy, Walk-through, Daylight control",
+                relayOutput: "Double ON/OFF relay output",
+                loadOnOutput: "2000 W – Halogen, 500 VA – LED",
+                configOption: "Two-way configuration via IR Remote",
+                irRemoteCompatible: true,
+                wiringTerminals: "Terminal block (3-wire with neutral)",
+                standbyConsumption: "0.8 W",
+                timeDelay: "5 seconds to 59 minutes 59 seconds",
+                luxThreshold: "5 – 1275 lux adjustable",
+                zeroCrossing: "Yes (zero-crossing relay switching)",
+                datasheetPage: 9,
+                datasheetUrl: "https://www.legrand.com/ecatalogue/en/catalog/products/048916"
+            },
+            {
+                catNo: "048917",
+                mrp: "xyz",
+                name: "Stand-Alone PIR 180° Double-Output IP42 Wall Motion Sensor",
+                category: "Passage Area (Hall / Lobby / Stairways / Hallways)",
+                mounting: "Surface (Wall)",
+                mountingCategory: "Surface",
+                loadType: "ON/OFF",
+                ipRating: "IP42",
+                ipNumeric: 42,
+                heightMin: 2.0,
+                heightMax: 3.0,
+                heightNominal: 2.5,
+                heightDisplay: "Standard 2.5 m (Indoor wall mounting)",
+                detectionAngle: 180,
+                detectionShape: "Rectangular",
+                coverageDiameterM: 6,
+                coverageLengthM: 12,
+                coverageAreaSqM: 72,
+                detectionAreaDisplay: "180° wall detection; Radial 4 × 7 m, Tangential 6 × 12 m at 2.5 m height",
+                sensingTech: "PIR",
+                applications: ["Staircase", "Corridor", "Passage Ways", "Commercial Indoor"],
+                controlOptions: "Occupancy, Vacancy, Walk-through, Daylight control",
+                relayOutput: "Double ON/OFF relay output",
+                loadOnOutput: "2000 W – Halogen, 500 VA – LED",
+                configOption: "Two-way configuration via IR Remote",
+                irRemoteCompatible: true,
+                wiringTerminals: "Terminal block (3-wire with neutral)",
+                standbyConsumption: "0.4 W",
+                timeDelay: "5 seconds to 59 minutes 59 seconds",
+                luxThreshold: "5 – 1275 lux adjustable",
+                zeroCrossing: "Yes (zero-crossing relay switching)",
+                datasheetPage: 12,
+                datasheetUrl: "https://www.legrand.com/ecatalogue/en/catalog/products/048917"
+            },
+            {
+                catNo: "048932",
+                mrp: 26916,
+                name: "Stand-Alone PIR 360° High-Ceiling IP55 Motion Sensor",
+                category: "High Ceiling Areas",
+                mounting: "Surface (Ceiling)",
+                mountingCategory: "Surface",
+                loadType: "ON/OFF",
+                ipRating: "IP55",
+                ipNumeric: 55,
+                heightMin: 6.0,
+                heightMax: 15.0,
+                heightNominal: 10.0,
+                heightDisplay: "Standard 10 m (Highbay ceiling application)",
+                detectionAngle: 360,
+                detectionShape: "Circular",
+                coverageDiameterM: 20,
+                coverageLengthM: 20,
+                coverageAreaSqM: 314.2,
+                detectionAreaDisplay: "360° high-ceiling detection; Range Ø 20 m at 10 m mounting height",
+                sensingTech: "PIR",
+                applications: ["Industrial Area", "Logistic Area", "Warehouse"],
+                controlOptions: "Occupancy, Vacancy, Walk-through, Daylight control",
+                relayOutput: "Single ON/OFF relay output",
+                loadOnOutput: "2000 W – Halogen, 250 VA – LED",
+                configOption: "Two-way configuration via IR Remote",
+                irRemoteCompatible: true,
+                wiringTerminals: "Terminal block connection",
+                standbyConsumption: "0.8 W",
+                timeDelay: "5 seconds to 59 minutes 59 seconds",
+                luxThreshold: "5 – 1275 lux adjustable",
+                zeroCrossing: "Yes (zero-crossing relay switching)",
+                datasheetPage: 15,
+                datasheetUrl: "https://assets.legrand.com/pim/NP-FT-GT/S000081479EN_2.pdf"
+            },
+            {
+                catNo: "048933",
+                mrp: 32336,
+                name: "Stand-Alone PIR 360°/270° Outdoor & Humid Area IP55 Motion Sensor",
+                category: "Outside & Humid Area (Parking Space)",
+                mounting: "Surface (Wall)",
+                mountingCategory: "Surface",
+                loadType: "ON/OFF",
+                ipRating: "IP55",
+                ipNumeric: 55,
+                heightMin: 2.2,
+                heightMax: 4.0,
+                heightNominal: 2.5,
+                heightDisplay: "Standard 2.5 m (Outdoor wall or ceiling mounting)",
+                detectionAngle: 360,
+                detectionShape: "Rectangular",
+                coverageDiameterM: 8,
+                coverageLengthM: 10,
+                coverageAreaSqM: 80,
+                detectionAreaDisplay: "360°/270° outdoor detection; Radial 4 m / 6×5 m, Tangential 10×6 m / 10×8 m at 2.5 m height",
+                sensingTech: "PIR",
+                applications: ["Parking Space", "Outdoor Walls", "Ceiling Mounted Indoor/Outdoor", "Staircase"],
+                controlOptions: "Occupancy, Vacancy, Walk-through, Daylight control",
+                relayOutput: "Single ON/OFF relay output",
+                loadOnOutput: "2000 W – Halogen, 500 VA – LED",
+                configOption: "Two-way configuration via IR Remote",
+                irRemoteCompatible: true,
+                wiringTerminals: "Terminal block connection",
+                standbyConsumption: "0.7 W",
+                timeDelay: "5 seconds to 59 minutes 59 seconds",
+                luxThreshold: "5 – 1275 lux adjustable",
+                zeroCrossing: "Yes (zero-crossing relay switching)",
+                datasheetPage: 16,
+                datasheetUrl: "https://assets.legrand.com/pim/NP-FT-GT/S000081482EN_2.pdf"
+            },
+            {
+                catNo: "048942",
+                mrp: 8180,
+                name: "Mosaic ECO1 PIR 140° IP42 Surface Wall Motion Sensor",
+                category: "Passage Area (Passageways without Natural Light)",
+                mounting: "Surface (Wall)",
+                mountingCategory: "Surface",
+                loadType: "ON/OFF",
+                ipRating: "IP42",
+                ipNumeric: 42,
+                heightMin: 2.0,
+                heightMax: 3.0,
+                heightNominal: 2.5,
+                heightDisplay: "Recommended 2.5 m (Direct surface wall mounting)",
+                detectionAngle: 140,
+                detectionShape: "Rectangular",
+                coverageDiameterM: 6,
+                coverageLengthM: 8,
+                coverageAreaSqM: 48,
+                detectionAreaDisplay: "140° detection angle; approx. 8 m × 6 m coverage at 2.5 m height",
+                sensingTech: "PIR",
+                applications: ["Corridor", "Passage Ways", "Staircase", "Commercial Indoor"],
+                controlOptions: "Automatic ON/OFF based on movement & ambient daylight level",
+                relayOutput: "Normally Open (NO) contact connected to phase (3-wire with neutral)",
+                loadOnOutput: "Halogen/Incandescent: 1000 W (4.3 A), LED/CFL: 250 W / 250 VA (1.1 A), Fluorescent: 5x(2x36 W)",
+                configOption: "Manual adjustment via potentiometers (Time delay & Lux threshold)",
+                irRemoteCompatible: false,
+                wiringTerminals: "3 screw terminals; capacity 1 x 2.5 mm² or 2 x 1.5 mm²",
+                standbyConsumption: "0.75 W",
+                timeDelay: "10 seconds to 10 minutes",
+                luxThreshold: "10 – 1275 lux adjustable",
+                zeroCrossing: "No (standard relay switching)",
+                datasheetPage: 12,
+                datasheetUrl: "https://assets.legrand.com/pim/NP-FT-GT/S000087128EN-2.pdf"
+            },
+            {
+                catNo: "048953",
+                mrp: 21852,
+                name: "Compact PIR 360° Ceiling DALI Dimming Presence Sensor",
+                category: "Working Area (Open Workstation / Small Open Rooms)",
+                mounting: "Recessed (Ceiling)",
+                mountingCategory: "Recessed",
+                loadType: "DALI",
+                ipRating: "IP40",
+                ipNumeric: 40,
+                heightMin: 2.5,
+                heightMax: 4.0,
+                heightNominal: 2.8,
+                heightDisplay: "Standard 2.8 m (Ceiling mounting)",
+                detectionAngle: 360,
+                detectionShape: "Circular",
+                coverageDiameterM: 9,
+                coverageLengthM: 9,
+                coverageAreaSqM: 63.6,
+                detectionAreaDisplay: "360° detection; Range Ø 9 m at 2.8 m mounting height",
+                sensingTech: "PIR",
+                applications: ["Open Workstation", "Meeting Room", "Closed Cabin", "Office", "Commercial Indoor"],
+                controlOptions: "Occupancy, Vacancy, Walk-through, Daylight control, DALI Dimming",
+                relayOutput: "Single output + DALI dimming bus control",
+                loadOnOutput: "460 VA – LED / Halogen + DALI ballast control",
+                configOption: "Two-way configuration via IR Remote",
+                irRemoteCompatible: true,
+                wiringTerminals: "Terminal block connection",
+                standbyConsumption: "0.3 W",
+                timeDelay: "0 to 99 minutes",
+                luxThreshold: "0 – 1000 lux adjustable",
+                zeroCrossing: "Yes (zero-crossing switching)",
+                datasheetPage: 10,
+                datasheetUrl: "https://assets.legrand.com/pim/NP-FT-GT/S000104982EN_4.pdf"
+            },
+            {
+                catNo: "048954",
+                mrp: 18820,
+                name: "Compact PIR 360° Ceiling ON/OFF Presence Sensor",
+                category: "Working Area (Open Workstation / Small Open Rooms)",
+                mounting: "Recessed (Ceiling)",
+                mountingCategory: "Recessed",
+                loadType: "ON/OFF",
+                ipRating: "IP40",
+                ipNumeric: 40,
+                heightMin: 2.5,
+                heightMax: 4.0,
+                heightNominal: 2.8,
+                heightDisplay: "Standard 2.8 m (Ceiling mounting)",
+                detectionAngle: 360,
+                detectionShape: "Circular",
+                coverageDiameterM: 9,
+                coverageLengthM: 9,
+                coverageAreaSqM: 63.6,
+                detectionAreaDisplay: "360° detection; Range Ø 9 m at 2.8 m mounting height",
+                sensingTech: "PIR",
+                applications: ["Open Workstation", "Meeting Room", "Closed Cabin", "Office", "Commercial Indoor"],
+                controlOptions: "Occupancy, Vacancy, Walk-through, Daylight control",
+                relayOutput: "Single ON/OFF relay output",
+                loadOnOutput: "460 VA – LED / Halogen",
+                configOption: "Two-way configuration via IR Remote",
+                irRemoteCompatible: true,
+                wiringTerminals: "Terminal block connection",
+                standbyConsumption: "0.8 W",
+                timeDelay: "0 to 99 minutes",
+                luxThreshold: "0 – 1000 lux adjustable",
+                zeroCrossing: "Yes (zero-crossing switching)",
+                datasheetPage: 10,
+                datasheetUrl: "https://assets.legrand.com/pim/NP-FT-GT/S000105121EN-3.pdf"
+            },
+            {
+                catNo: "048955",
+                mrp: "xyz",
+                name: "Tilt-Head Microwave 360° Corridor DALI/Dimming Presence Sensor",
+                category: "Passage Area (Hallway / Long Corridor)",
+                mounting: "Recessed (Ceiling)",
+                mountingCategory: "Recessed",
+                loadType: "DALI",
+                ipRating: "IP40",
+                ipNumeric: 40,
+                heightMin: 2.2,
+                heightMax: 4.0,
+                heightNominal: 2.6,
+                heightDisplay: "Standard 2.6 m (Ceiling mounting with tiltable head)",
+                detectionAngle: 360,
+                detectionShape: "Rectangular",
+                coverageDiameterM: 6,
+                coverageLengthM: 23,
+                coverageAreaSqM: 138,
+                detectionAreaDisplay: "0° head: 6 × 17 m, 40° head: 6 × 19 m, 80° head: 6 × 23 m at 2.6 m height",
+                sensingTech: "Microwave (MW)",
+                applications: ["Corridor", "Passage Ways", "Commercial Indoor"],
+                controlOptions: "Occupancy, Vacancy, Walk-through, Daylight control, DALI Dimming",
+                relayOutput: "Single ON/OFF relay + DALI dimming output",
+                loadOnOutput: "460 VA – LED / Halogen + DALI ballasts",
+                configOption: "Two-way configuration via IR Remote",
+                irRemoteCompatible: true,
+                wiringTerminals: "Terminal block connection",
+                standbyConsumption: "0.9 W",
+                timeDelay: "0 to 99 minutes",
+                luxThreshold: "0 – 1000 lux adjustable",
+                zeroCrossing: "Yes (zero-crossing switching)",
+                datasheetPage: 14,
+                datasheetUrl: "https://assets.legrand.com/pim/NP-FT-GT/S000105459EN_3.pdf"
+            },
+            {
+                catNo: "048959",
+                mrp: 30168,
+                name: "High-Ceiling ECO2 PIR 360° IP40/IP65 Ceiling Motion Sensor",
+                category: "High Ceiling Areas (Cold Storage / Warehouse / Industrial)",
+                mounting: "Surface (Ceiling)",
+                mountingCategory: "Surface",
+                loadType: "ON/OFF",
+                ipRating: "IP65",
+                ipNumeric: 65,
+                heightMin: 6.0,
+                heightMax: 20.0,
+                heightNominal: 10.0,
+                heightDisplay: "Up to 15–20 m max (10 m typical high-bay; -30°C to +35°C)",
+                detectionAngle: 360,
+                detectionShape: "Circular",
+                coverageDiameterM: 40,
+                coverageLengthM: 40,
+                coverageAreaSqM: 1256.6,
+                detectionAreaDisplay: "360° high-bay detection; Range up to Ø 40 m",
+                sensingTech: "PIR",
+                applications: ["Industrial Area", "Logistic Area", "Warehouse", "Ceiling Mounted Indoor/Outdoor"],
+                controlOptions: "Occupancy, Constant daylight control, Automatic ON/OFF",
+                relayOutput: "Single ON/OFF relay output (1 circuit)",
+                loadOnOutput: "High-bay lighting loads (LED, Fluorescent, Halogen)",
+                configOption: "IR Remote Configurator",
+                irRemoteCompatible: true,
+                wiringTerminals: "Terminal capacity 2.5 mm² (3-wire with neutral)",
+                standbyConsumption: "0.85 W",
+                timeDelay: "Adjustable time delay",
+                luxThreshold: "0 – 2000 lux adjustable",
+                zeroCrossing: "Yes (zero-crossing relay switching)",
+                datasheetPage: 15,
+                datasheetUrl: "https://assets.legrand.com/pim/NP-FT-GT/S000105276EN_3.pdf"
             }
         ];
 
         // Application State
         const state = {
             discountPercent: 0,
+            minMrp: null,
+            maxMrp: null,
             search: "",
             application: "ALL",
             mounting: "ALL",
@@ -1202,6 +1713,8 @@
             discountInput: document.getElementById("discountInput"),
             discountStatusBadge: document.getElementById("discountStatusBadge"),
             toolbarDiscountBadge: document.getElementById("toolbarDiscountBadge"),
+            minMrpInput: document.getElementById("minMrpInput"),
+            maxMrpInput: document.getElementById("maxMrpInput"),
             searchInput: document.getElementById("searchInput"),
             applicationSelect: document.getElementById("applicationSelect"),
             mountingSelect: document.getElementById("mountingSelect"),
@@ -1226,9 +1739,16 @@
         };
 
         /**
-- Currency & Net Value Helpers
+         * Currency & Net Value Helpers (supports numeric MRPs and "xyz" placeholder)
          */
+        function isNumericMrp(mrp) {
+            return typeof mrp === "number" && !isNaN(mrp);
+        }
+
         function formatINR(amount) {
+            if (!isNumericMrp(amount)) {
+                return String(amount);
+            }
             return "₹" + Number(amount).toLocaleString("en-IN", {
                 minimumFractionDigits: amount % 1 === 0 ? 0 : 2,
                 maximumFractionDigits: 2
@@ -1236,12 +1756,15 @@
         }
 
         function getNetPrice(mrp) {
+            if (!isNumericMrp(mrp)) {
+                return mrp;
+            }
             const disc = Math.min(100, Math.max(0, state.discountPercent || 0));
             return mrp * (1 - disc / 100);
         }
 
         /**
-- Mobile Filter Drawer Controls
+         * Mobile Filter Drawer Controls
          */
         function openMobileFilterDrawer() {
             els.filterSidebar.classList.remove("-translate-x-full");
@@ -1256,7 +1779,7 @@
         }
 
         /**
-- Toast Helper
+         * Toast Helper
          */
         let toastTimeout = null;
         function showToast(msg) {
@@ -1271,7 +1794,7 @@
         }
 
         /**
-- Native Mobile Share API with Clipboard Fallback
+         * Native Mobile Share API with Clipboard Fallback
          */
         async function shareTool() {
             const shareUrl = window.location.href;
@@ -1290,7 +1813,6 @@
                 }
             }
 
-            // Fallback: copy URL to clipboard using execCommand for universal compatibility
             const tempInput = document.createElement("textarea");
             tempInput.value = shareUrl;
             document.body.appendChild(tempInput);
@@ -1306,7 +1828,7 @@
         }
 
         /**
-- Initialize Event Listeners and Initial Render
+         * Initialize Event Listeners and Initial Render
          */
         function init() {
             els.discountInput.addEventListener("input", (e) => {
@@ -1329,6 +1851,19 @@
                     els.discountStatusBadge.className = "font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-white text-slate-500 border border-amber-200";
                     els.toolbarDiscountBadge.classList.add("hidden");
                 }
+                updateRemoteModalPricing();
+                render();
+            });
+
+            els.minMrpInput.addEventListener("input", (e) => {
+                const val = parseFloat(e.target.value);
+                state.minMrp = isNaN(val) || val < 0 ? null : val;
+                render();
+            });
+
+            els.maxMrpInput.addEventListener("input", (e) => {
+                const val = parseFloat(e.target.value);
+                state.maxMrp = isNaN(val) || val < 0 ? null : val;
                 render();
             });
 
@@ -1383,9 +1918,10 @@
                 });
             });
 
+            // Target Height Range: 1.5 m to 10.0 m
             els.heightRange.addEventListener("input", (e) => {
                 const val = parseFloat(e.target.value);
-                if (val <= 1.0) {
+                if (val <= 1.5) {
                     state.targetHeight = null;
                     els.heightValueBadge.textContent = "Any Height";
                     els.heightValueBadge.className = "font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200";
@@ -1416,7 +1952,6 @@
                 render();
             });
 
-            // Close modals and drawers on Escape key
             document.addEventListener("keydown", (e) => {
                 if (e.key === "Escape") {
                     closeDatasheetModal();
@@ -1426,15 +1961,17 @@
                 }
             });
 
+            updateRemoteModalPricing();
             render();
         }
 
         /**
-- Count Active Filters for Mobile Badge
+         * Count Active Filters for Mobile Badge
          */
         function getActiveFilterCount() {
             let count = 0;
             if (state.discountPercent > 0) count++;
+            if (state.minMrp !== null || state.maxMrp !== null) count++;
             if (state.search !== "") count++;
             if (state.application !== "ALL") count++;
             if (state.mounting !== "ALL") count++;
@@ -1448,10 +1985,23 @@
         }
 
         /**
-- Filter & Sort Sensors based on active user criteria
+         * Filter & Sort Sensors based on active user criteria
          */
         function getFilteredSensors() {
             const results = SENSORS_DATA.filter(sensor => {
+                // 0. MRP Range Filter
+                if (state.minMrp !== null || state.maxMrp !== null) {
+                    if (!isNumericMrp(sensor.mrp)) {
+                        return false;
+                    }
+                    if (state.minMrp !== null && sensor.mrp < state.minMrp) {
+                        return false;
+                    }
+                    if (state.maxMrp !== null && sensor.mrp > state.maxMrp) {
+                        return false;
+                    }
+                }
+
                 // 1. Keyword / Cat. No. search
                 if (state.search) {
                     const haystack = `${sensor.catNo} ${sensor.mrp} ${sensor.name} ${sensor.category} ${sensor.sensingTech} ${sensor.loadType} ${sensor.applications.join(" ")}`.toLowerCase();
@@ -1514,6 +2064,16 @@
             // Sort matching results
             return results.sort((a, b) => {
                 switch (state.sortBy) {
+                    case "mrp_asc": {
+                        const aVal = isNumericMrp(a.mrp) ? a.mrp : Number.POSITIVE_INFINITY;
+                        const bVal = isNumericMrp(b.mrp) ? b.mrp : Number.POSITIVE_INFINITY;
+                        return aVal - bVal || a.catNo.localeCompare(b.catNo);
+                    }
+                    case "mrp_desc": {
+                        const aVal = isNumericMrp(a.mrp) ? a.mrp : Number.NEGATIVE_INFINITY;
+                        const bVal = isNumericMrp(b.mrp) ? b.mrp : Number.NEGATIVE_INFINITY;
+                        return bVal - aVal || a.catNo.localeCompare(b.catNo);
+                    }
                     case "height_desc":
                         return b.heightNominal - a.heightNominal;
                     case "coverage_desc":
@@ -1528,7 +2088,7 @@
         }
 
         /**
-- Render Sensor Grid & UI Badges
+         * Render Sensor Grid & UI Badges
          */
         function render() {
             const filtered = getFilteredSensors();
@@ -1559,9 +2119,10 @@
             // Build Sensor Cards
             els.sensorsGrid.innerHTML = filtered.map(sensor => {
                 const isCompared = state.compareList.includes(sensor.catNo);
+                const numericPrice = isNumericMrp(sensor.mrp);
                 const mrpFormatted = formatINR(sensor.mrp);
                 const netFormatted = formatINR(getNetPrice(sensor.mrp));
-                const hasDiscount = state.discountPercent > 0;
+                const hasDiscount = state.discountPercent > 0 && numericPrice;
 
                 const loadBadgeClass = sensor.loadType === "DALI"
                     ? "bg-purple-50 text-purple-700 border-purple-200"
@@ -1572,7 +2133,7 @@
                     : "bg-slate-100 text-slate-700 border-slate-200";
 
                 const coverageText = sensor.detectionShape === "Rectangular"
-                    ? (sensor.catNo === "048458" ? "10 × 14 m" : "5 × 24 m")
+                    ? `${sensor.coverageDiameterM} × ${sensor.coverageLengthM} m`
                     : `Ø ${sensor.coverageDiameterM} m`;
 
                 return `
@@ -1670,10 +2231,12 @@
         }
 
         /**
-- Reset All Filters
+         * Reset All Filters
          */
         function resetAllFilters() {
             state.discountPercent = 0;
+            state.minMrp = null;
+            state.maxMrp = null;
             state.search = "";
             state.application = "ALL";
             state.mounting = "ALL";
@@ -1689,12 +2252,14 @@
             els.discountStatusBadge.className = "font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-white text-slate-500 border border-amber-200";
             els.toolbarDiscountBadge.classList.add("hidden");
 
+            els.minMrpInput.value = "";
+            els.maxMrpInput.value = "";
             els.searchInput.value = "";
             els.applicationSelect.value = "ALL";
             els.mountingSelect.value = "ALL";
             els.ipSelect.value = "0";
             els.techSelect.value = "ALL";
-            els.heightRange.value = "1.0";
+            els.heightRange.value = "1.5";
             els.heightValueBadge.textContent = "Any Height";
             els.heightValueBadge.className = "font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200";
             els.diameterRange.value = "0";
@@ -1721,20 +2286,22 @@
                 }
             });
 
+            updateRemoteModalPricing();
             render();
         }
 
         /**
-- Technical Datasheet Modal Controls
+         * Technical Datasheet Modal Controls
          */
         function openDatasheet(catNo) {
             const sensor = SENSORS_DATA.find(s => s.catNo === catNo);
             if (!sensor) return;
             state.activeDatasheetSensor = sensor;
 
+            const numericPrice = isNumericMrp(sensor.mrp);
             const mrpFormatted = formatINR(sensor.mrp);
             const netFormatted = formatINR(getNetPrice(sensor.mrp));
-            const discLabel = state.discountPercent > 0 ? `Net Value (-${state.discountPercent}%)` : "Net Value";
+            const discLabel = (state.discountPercent > 0 && numericPrice) ? `Net Value (-${state.discountPercent}%)` : "Net Value";
 
             document.getElementById("dsCatNo").textContent = `CAT. NO. ${sensor.catNo}`;
             document.getElementById("dsPageRef").textContent = `Catalogue Page ${sensor.datasheetPage}`;
@@ -1831,7 +2398,7 @@
         }
 
         /**
-- Side-by-Side Comparison Logic (Up to 3 sensors)
+         * Side-by-Side Comparison Logic (Up to 3 sensors)
          */
         function toggleCompare(catNo) {
             const idx = state.compareList.indexOf(catNo);
@@ -1839,7 +2406,7 @@
                 state.compareList.splice(idx, 1);
             } else {
                 if (state.compareList.length >= 3) {
-                    state.compareList.shift(); // Keep latest 3
+                    state.compareList.shift();
                 }
                 state.compareList.push(catNo);
             }
@@ -1924,7 +2491,19 @@
             document.getElementById("compareModal").classList.add("hidden");
         }
 
+        function updateRemoteModalPricing() {
+            const mrpEl = document.getElementById("remoteMrpDisplay");
+            const netLabelEl = document.getElementById("remoteNetLabel");
+            const netEl = document.getElementById("remoteNetDisplay");
+            if (!mrpEl || !netLabelEl || !netEl) return;
+
+            mrpEl.textContent = formatINR(REMOTE_CONFIG.mrp);
+            netLabelEl.textContent = state.discountPercent > 0 ? `Net Value (-${state.discountPercent}%)` : "Net Value";
+            netEl.textContent = formatINR(getNetPrice(REMOTE_CONFIG.mrp));
+        }
+
         function openRemoteModal() {
+            updateRemoteModalPricing();
             document.getElementById("remoteModal").classList.remove("hidden");
         }
 
@@ -1933,7 +2512,7 @@
         }
 
         /**
-- Export Filtered Sensors to CSV (Excel Compatible)
+         * Export Filtered Sensors to CSV (Excel Compatible)
          */
         function exportFilteredCSV() {
             const filtered = getFilteredSensors();
@@ -1960,10 +2539,11 @@
             ];
 
             const rows = filtered.map(s => {
-                const netVal = Number(getNetPrice(s.mrp).toFixed(2));
+                const netVal = isNumericMrp(s.mrp) ? Number(getNetPrice(s.mrp).toFixed(2)) : `"${s.mrp}"`;
+                const mrpVal = isNumericMrp(s.mrp) ? s.mrp : `"${s.mrp}"`;
                 return [
                     `"${s.catNo}"`,
-                    s.mrp,
+                    mrpVal,
                     state.discountPercent,
                     netVal,
                     `"${s.name.replace(/"/g, '""')}"`,
