@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legrand LMS Sensor Selection & Engineering Tool</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for clean engineering icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        legrand: {
+                            red: '#E30613',
+                            orange: '#EA5B0C',
+                            lime: '#84BD00',
+                            emerald: '#059669',
+                            dark: '#0F172A'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Touch-friendly range slider thumb */
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #059669;
+            cursor: pointer;
+            border: 2px solid #ffffff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #059669;
+            cursor: pointer;
+            border: 2px solid #ffffff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Print Styles for Quick Specs Modal */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #datasheetModal, #datasheetModal * {
+                visibility: visible;
+            }
+            #datasheetModal {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            #datasheetModalContent {
+                box-shadow: none !important;
+                border: none !important;
+                max-width: 100% !important;
+                width: 100% !important;
+                max-height: none !important;
+                overflow: visible !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-emerald-100 selection:text-emerald-900 overflow-x-hidden">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
+        <div class="max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
+            <!-- Left Brand & Title -->
+            <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+                <!-- Clean Official Legrand Logo on White Card -->
+                <div class="bg-white px-2.5 py-1.5 rounded-lg shadow-sm shrink-0 flex items-center justify-center border border-slate-200" aria-label="Legrand Logo">
+                    <svg class="h-6 sm:h-7 w-auto" viewBox="0 0 265 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="legrand">
+                        <!-- Black interlocking L-bracket icon -->
+                        <path d="M6 10H18V46H48V58H6V10Z" fill="#18181B"/>
+                        <rect x="22" y="2" width="5" height="20" fill="#18181B"/>
+                        <path d="M32 10H62V58H50V22H32V10Z" fill="#18181B"/>
+                        <rect x="41" y="42" width="5" height="20" fill="#18181B"/>
+                        <!-- Official Legrand Red Wordmark -->
+                        <text x="74" y="48" fill="#E30613" font-family="Inter, Arial, Helvetica, sans-serif" font-weight="900" font-size="46" letter-spacing="-2">legrand</text>
+                        <circle cx="249" cy="18" r="7" stroke="#8E8E93" stroke-width="1.5"/>
+                        <text x="249" y="21" text-anchor="middle" fill="#8E8E93" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="9">R</text>
+                    </svg>
+                </div>
+
+                <div class="h-8 w-px bg-slate-700 hidden sm:block shrink-0"></div>
+
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white leading-tight truncate">
+                        LMS Sensor Selection Tool
+                    </h1>
+                    <p class="text-[11px] sm:text-xs font-medium text-slate-300 truncate mt-0.5">
+                        Designed and Developed by Ahmedabad Team
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right Action Buttons (Touch-Friendly >= 44px height) -->
+            <div class="flex items-center gap-2 ml-auto">
+                <button onclick="openRemoteModal()" class="hidden xl:inline-flex items-center justify-center gap-2 min-h-[44px] px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition cursor-pointer">
+                    <i class="fa-solid fa-tv text-legrand-lime"></i>
+                    <span>IR Remote (048475)</span>
+                </button>
+                <button onclick="shareTool()" class="inline-flex items-center justify-center gap-2 min-h-[44px] px-3.5 py-2 rounded-lg bg-legrand-red hover:bg-red-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+                    <i class="fa-solid fa-share-nodes"></i>
+                    <span>Share Tool</span>
+                </button>
+                <button onclick="exportFilteredCSV()" class="inline-flex items-center justify-center gap-2 min-h-[44px] px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+                    <i class="fa-solid fa-file-csv"></i>
+                    <span class="hidden sm:inline">Export CSV</span>
+                    <span class="sm:hidden">CSV</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Sticky Filter Toggle Bar (< 1024px) -->
+    <div class="lg:hidden sticky top-[62px] sm:top-[68px] z-20 bg-white/95 backdrop-blur-xs border-b border-slate-200 px-3 py-2.5 shadow-xs">
+        <div class="flex items-center justify-between gap-2">
+            <button onclick="openMobileFilterDrawer()" class="flex-1 min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+                <i class="fa-solid fa-sliders text-legrand-lime"></i>
+                <span>Filter & Discount</span>
+                <span id="mobileFilterCountBadge" class="hidden ml-1 px-2 py-0.5 text-[11px] font-mono font-extrabold rounded-full bg-legrand-red text-white">0</span>
+            </button>
+            <button onclick="openRemoteModal()" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold border border-slate-200 transition cursor-pointer" title="IR Remote 048475">
+                <i class="fa-solid fa-tv text-emerald-700 mr-1"></i>
+                <span>IR Remote</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Mobile Filter Backdrop -->
+    <div id="mobileFilterBackdrop" onclick="closeMobileFilterDrawer()" class="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs hidden lg:hidden transition-opacity"></div>
+
+    <!-- Main Application Shell -->
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-6">
+        <div class="flex flex-col lg:flex-row gap-6 items-start">
+
+            <!-- LEFT SIDEBAR / MOBILE SLIDE-OVER DRAWER: Engineering Filters -->
+            <aside id="filterSidebar"
+                class="fixed inset-y-0 left-0 z-50 w-[88vw] max-w-sm bg-white shadow-2xl transform -translate-x-full transition-transform duration-300 ease-in-out flex flex-col lg:static lg:translate-x-0 lg:z-auto lg:w-80 xl:w-88 lg:shrink-0 lg:rounded-xl lg:border lg:border-slate-200 lg:shadow-sm lg:sticky lg:top-22 lg:max-h-[calc(100vh-6.5rem)]">
+
+                <!-- Drawer Header -->
+                <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-emerald-600"></i>
+                        <h2 class="font-bold text-slate-900 text-sm uppercase tracking-wider">Selection Criteria</h2>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button onclick="resetAllFilters()" class="min-h-[36px] px-2 text-xs font-semibold text-legrand-red hover:text-red-700 transition cursor-pointer">
+                            Reset All
+                        </button>
+                        <button onclick="closeMobileFilterDrawer()" class="lg:hidden w-10 h-10 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition cursor-pointer" aria-label="Close filters">
+                            <i class="fa-solid fa-xmark text-base"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Scrollable Filter Controls -->
+                <div class="p-5 space-y-4 overflow-y-auto flex-1">
+                    <!-- 0. Discount Percentage Input Blank -->
+                    <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-3">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="discountInput" class="text-xs font-bold text-amber-950 flex items-center gap-1.5">
+                                <i class="fa-solid fa-percent text-amber-600"></i>
+                                <span>Discount Percentage</span>
+                            </label>
+                            <span id="discountStatusBadge" class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-white text-slate-500 border border-amber-200">
+                                0% Off
+                            </span>
+                        </div>
+                        <div class="relative">
+                            <input type="number" id="discountInput" min="0" max="100" step="0.01" placeholder="Enter discount % (e.g. 45)"
+                                class="w-full min-h-[42px] pl-3 pr-9 py-2 font-mono text-sm font-semibold bg-white border border-amber-300 rounded-lg text-slate-900 placeholder:font-sans placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500 transition">
+                            <span class="absolute right-3 top-1/2 -translate-y-1/2 font-mono text-xs font-bold text-amber-700">%</span>
+                        </div>
+                    </div>
+
+                    <!-- 1. Search by Cat. No. or Keyword -->
+                    <div>
+                        <label for="searchInput" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                            Cat. No. or Keyword
+                        </label>
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="text" id="searchInput" placeholder="e.g. 048450, DALI, Highbay..."
+                                class="w-full min-h-[44px] pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                        </div>
+                    </div>
+
+                    <!-- 2. Application Area -->
+                    <div>
+                        <label for="applicationSelect" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                            Application Area
+                        </label>
+                        <select id="applicationSelect"
+                            class="w-full min-h-[44px] px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                            <option value="ALL">All Applications (16 Sensors)</option>
+                            <optgroup label="Small, Medium & Large Spaces">
+                                <option value="Meeting Room">Meeting Room</option>
+                                <option value="Washroom">Washroom</option>
+                                <option value="Residential Space">Residential Space</option>
+                                <option value="Corridor">Corridor</option>
+                                <option value="Passage Ways">Passage Ways</option>
+                                <option value="Office">Office</option>
+                                <option value="Commercial Indoor">Commercial Indoor</option>
+                            </optgroup>
+                            <optgroup label="Outdoor / Semi-Outdoor">
+                                <option value="Staircase">Staircase</option>
+                                <option value="Outdoor Walls">Outdoor Walls</option>
+                                <option value="Ceiling Mounted Indoor/Outdoor">Ceiling Mounted Indoor/Outdoor</option>
+                            </optgroup>
+                            <optgroup label="High Ceiling Areas">
+                                <option value="Industrial Area">Industrial Area</option>
+                                <option value="Logistic Area">Logistic Area</option>
+                                <option value="Warehouse">Warehouse</option>
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <!-- 3. Mounting Type -->
+                    <div>
+                        <label for="mountingSelect" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                            Mounting Type
+                        </label>
+                        <select id="mountingSelect"
+                            class="w-full min-h-[44px] px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                            <option value="ALL">All Mounting Options</option>
+                            <option value="Recessed">Recessed (Ceiling)</option>
+                            <option value="Surface">Surface (All Surface)</option>
+                            <option value="Surface (Ceiling)">Surface (Ceiling)</option>
+                            <option value="Surface (Wall)">Surface (Wall)</option>
+                            <option value="Batten Mounted">Batten Mounted</option>
+                        </select>
+                    </div>
+
+                    <!-- 4. Load / Control Type -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+                            Load / Control Protocol
+                        </label>
+                        <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-lg">
+                            <button type="button" data-load="ALL" class="load-btn active min-h-[40px] py-1.5 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-sm transition cursor-pointer">All</button>
+                            <button type="button" data-load="ON/OFF" class="load-btn min-h-[40px] py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer">ON/OFF</button>
+                            <button type="button" data-load="DALI" class="load-btn min-h-[40px] py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer">DALI</button>
+                        </div>
+                    </div>
+
+                    <!-- 5. Minimum IP Rating -->
+                    <div>
+                        <label for="ipSelect" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                            Minimum Ingress Protection (IP)
+                        </label>
+                        <select id="ipSelect"
+                            class="w-full min-h-[44px] px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                            <option value="0">Any IP Rating (IP20 – IP65)</option>
+                            <option value="20">IP20 or higher (Indoor Dry)</option>
+                            <option value="40">IP40 or higher (Protected Indoor)</option>
+                            <option value="41">IP41 or higher (Drip Proof)</option>
+                            <option value="55">IP55 or higher (Semi-Outdoor / Dust & Jet)</option>
+                            <option value="65">IP65 (Weatherproof / Batten)</option>
+                        </select>
+                    </div>
+
+                    <!-- 6. Sensing Technique -->
+                    <div>
+                        <label for="techSelect" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                            Sensing Technique
+                        </label>
+                        <select id="techSelect"
+                            class="w-full min-h-[44px] px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                            <option value="ALL">All Technologies</option>
+                            <option value="PIR">PIR (Passive Infrared)</option>
+                            <option value="Microwave (MW)">Microwave (MW) High-Frequency</option>
+                            <option value="Dual Tech (PIR + Ultrasonic)">Dual Tech (PIR + Ultrasonic)</option>
+                        </select>
+                    </div>
+
+                    <!-- 7. Programmable / Configurable Mode -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+                            Programmable / Configurable
+                        </label>
+                        <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-lg">
+                            <button type="button" data-prog="ALL" class="prog-btn active min-h-[40px] py-1.5 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-sm transition cursor-pointer">All</button>
+                            <button type="button" data-prog="Manual" class="prog-btn min-h-[40px] py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer">Manual</button>
+                            <button type="button" data-prog="Remote" class="prog-btn min-h-[40px] py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer">Remote</button>
+                        </div>
+                    </div>
+
+                    <!-- 8. Target Installation Height -->
+                    <div class="pt-1">
+                        <div class="flex items-center justify-between mb-2">
+                            <label for="heightRange" class="text-xs font-semibold text-slate-700">
+                                Target Ceiling / Mount Height
+                            </label>
+                            <span id="heightValueBadge" class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
+                                Any Height
+                            </span>
+                        </div>
+                        <input type="range" id="heightRange" min="1.0" max="12.0" step="0.5" value="1.0"
+                            class="w-full h-2 bg-slate-200 rounded-lg appearance-none accent-emerald-600 cursor-pointer">
+                        <div class="relative h-4 text-[10px] text-slate-400 font-mono mt-1.5 select-none">
+                            <span class="absolute left-0">Any</span>
+                            <span class="absolute -translate-x-1/2" style="left: 13.6%;">2.5m</span>
+                            <span class="absolute -translate-x-1/2" style="left: 45.5%;">6.0m</span>
+                            <span class="absolute right-0">12.0m</span>
+                        </div>
+                    </div>
+
+                    <!-- 9. Minimum Detection Diameter / Span -->
+                    <div class="pt-1">
+                        <div class="flex items-center justify-between mb-2">
+                            <label for="diameterRange" class="text-xs font-semibold text-slate-700">
+                                Min. Detection Diameter / Span
+                            </label>
+                            <span id="diameterValueBadge" class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
+                                Any Span
+                            </span>
+                        </div>
+                        <input type="range" id="diameterRange" min="0" max="26" step="1" value="0"
+                            class="w-full h-2 bg-slate-200 rounded-lg appearance-none accent-emerald-600 cursor-pointer">
+                        <div class="relative h-4 text-[10px] text-slate-400 font-mono mt-1.5 select-none">
+                            <span class="absolute left-0">Any</span>
+                            <span class="absolute -translate-x-1/2" style="left: 30.8%;">8m</span>
+                            <span class="absolute -translate-x-1/2" style="left: 61.5%;">16m</span>
+                            <span class="absolute right-0">26m</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mobile Drawer Apply Button -->
+                <div class="lg:hidden p-4 border-t border-slate-200 bg-slate-50 shrink-0">
+                    <button onclick="closeMobileFilterDrawer()" class="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition cursor-pointer">
+                        Show Matching Sensors (<span id="drawerResultCount">16</span>)
+                    </button>
+                </div>
+            </aside>
+
+            <!-- RIGHT MAIN AREA: Results Toolbar & Grid -->
+            <main class="flex-1 min-w-0 w-full space-y-5">
+
+                <!-- Results Toolbar & Active Status -->
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200 shadow-xs">
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                        <span id="resultsCount" class="text-sm font-bold text-slate-900">Showing 16 of 16 Sensors</span>
+                        <span id="activeFilterIndicator" class="hidden text-xs font-medium px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800">
+                            Filtered
+                        </span>
+                        <span id="toolbarDiscountBadge" class="hidden font-mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                            Discount: 0%
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-2 w-full sm:w-auto">
+                        <label for="sortSelect" class="text-xs font-medium text-slate-500 shrink-0">Sort by:</label>
+                        <select id="sortSelect" class="flex-1 sm:flex-initial min-h-[40px] text-xs font-semibold bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="cat_asc">Catalogue No. (Default)</option>
+                            <option value="height_desc">Installation Height (High → Low)</option>
+                            <option value="coverage_desc">Coverage Area (Large → Small)</option>
+                            <option value="ip_desc">IP Rating (High → Low)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Sensor Cards Grid -->
+                <div id="sensorsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
+                    <!-- Cards injected dynamically via JavaScript -->
+                </div>
+
+                <!-- Empty State (Shown when 0 sensors match) -->
+                <div id="emptyState" class="hidden bg-white rounded-xl border border-slate-200 p-8 sm:p-12 text-center">
+                    <div class="w-14 h-14 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4 text-2xl">
+                        <i class="fa-solid fa-filter-circle-xmark"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-slate-900 mb-1">No Matching Legrand Sensors Found</h3>
+                    <p class="text-sm text-slate-500 max-w-md mx-auto mb-5">
+                        Try relaxing your IP rating, ceiling height, or application filters to view compatible models from the LMS catalogue.
+                    </p>
+                    <button onclick="resetAllFilters()" class="min-h-[44px] px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg shadow-sm transition cursor-pointer">
+                        Reset All Filters
+                    </button>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Floating Side-by-Side Comparison Bar -->
+    <div id="compareBar" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 hidden bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-slate-700 flex flex-wrap items-center justify-center sm:justify-between gap-2.5 sm:gap-4 w-[94vw] max-w-2xl">
+        <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-legrand-lime animate-pulse"></span>
+            <span class="text-xs sm:text-sm font-semibold">Compare (<span id="compareCount">0</span>/3):</span>
+            <div id="compareChips" class="flex items-center gap-1.5 flex-wrap"></div>
+        </div>
+        <div class="flex items-center gap-2">
+            <button onclick="openCompareModal()" class="min-h-[40px] px-3.5 py-1.5 bg-legrand-lime hover:bg-lime-500 text-slate-950 font-bold text-xs rounded-lg transition cursor-pointer">
+                Compare Now
+            </button>
+            <button onclick="clearComparison()" class="min-h-[40px] px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs rounded-lg transition cursor-pointer">
+                Clear
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Notification Banner -->
+    <div id="toastBanner" class="fixed bottom-5 right-4 sm:right-6 z-50 hidden items-center gap-2.5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 text-xs sm:text-sm font-medium max-w-[90vw]">
+        <i class="fa-solid fa-circle-check text-legrand-lime text-base"></i>
+        <span id="toastMessage">Link copied to clipboard!</span>
+    </div>
+
+    <!-- MODAL 1: Quick Specs Summary Viewer -->
+    <div id="datasheetModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-6 overflow-y-auto">
+        <div id="datasheetModalContent" class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden">
+            <!-- Modal Header -->
+            <div class="bg-slate-900 text-white px-4 sm:px-6 py-4 flex items-center justify-between gap-3 shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="bg-white px-2 py-1 rounded shrink-0">
+                        <span class="font-extrabold text-legrand-red text-xs sm:text-sm tracking-tight">legrand</span>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span id="dsCatNo" class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-legrand-lime text-slate-950">048450</span>
+                            <span id="dsPageRef" class="text-xs text-slate-400 font-mono">Catalogue Page 6</span>
+                        </div>
+                        <h3 id="dsTitle" class="text-xs sm:text-base font-bold text-white mt-1 truncate">GREEN-I GI-SRW Standard Recessed ON/OFF Presence Sensor</h3>
+                    </div>
+                </div>
+                <button onclick="closeDatasheetModal()" class="no-print w-10 h-10 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition cursor-pointer shrink-0" aria-label="Close modal">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-4 sm:p-6 overflow-y-auto space-y-5">
+                <!-- Top Quick Summary Highlights -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+                    <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-3">
+                        <div class="text-[11px] font-semibold text-amber-800 uppercase">MRP</div>
+                        <div id="dsQuickMrp" class="font-mono text-xs sm:text-sm font-extrabold text-amber-950 mt-0.5">₹10,000</div>
+                    </div>
+                    <div class="bg-emerald-50/90 border border-emerald-200 rounded-xl p-3">
+                        <div id="dsQuickNetLabel" class="text-[11px] font-semibold text-emerald-800 uppercase">Net Value</div>
+                        <div id="dsQuickNet" class="font-mono text-xs sm:text-sm font-extrabold text-emerald-950 mt-0.5">₹10,000</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                        <div class="text-[11px] font-semibold text-slate-500 uppercase">Mounting</div>
+                        <div id="dsQuickMount" class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">Recessed (Ceiling)</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                        <div class="text-[11px] font-semibold text-slate-500 uppercase">Load Type</div>
+                        <div id="dsQuickLoad" class="text-xs sm:text-sm font-bold text-emerald-700 mt-0.5">ON/OFF</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                        <div class="text-[11px] font-semibold text-slate-500 uppercase">IP Rating</div>
+                        <div id="dsQuickIP" class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">IP41</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                        <div class="text-[11px] font-semibold text-slate-500 uppercase">Sensing Tech</div>
+                        <div id="dsQuickTech" class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">PIR</div>
+                    </div>
+                </div>
+
+                <!-- Applicable Spaces Banner -->
+                <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4">
+                    <div class="text-xs font-bold text-emerald-900 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                        <i class="fa-solid fa-building-check text-emerald-600"></i>
+                        <span>Recommended Application Areas</span>
+                    </div>
+                    <div id="dsApplications" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <!-- Full Technical Specification Table -->
+                <div class="border border-slate-200 rounded-xl overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 border-b border-slate-200 text-xs font-bold text-slate-700 uppercase">
+                                <th class="py-2.5 px-3 sm:px-4 w-1/3">Technical Parameter</th>
+                                <th class="py-2.5 px-3 sm:px-4">Catalogue Specification</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dsSpecTableBody" class="divide-y divide-slate-200 text-xs sm:text-sm">
+                            <!-- Rows injected dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- IR Remote 048475 Compatibility Note -->
+                <div id="dsRemoteNote" class="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3">
+                    <i class="fa-solid fa-circle-info text-amber-600 mt-0.5"></i>
+                    <div class="text-xs text-amber-900">
+                        <strong class="font-bold">IR Remote Configurator Compatibility (Cat. No. 048475):</strong>
+                        <span id="dsRemoteText">Supports wireless commissioning via Legrand GREEN-I-GI-REM-INFRARED remote (Lux steps ±50 lux up to 2000 lux, Time Delay 30s to 60m, Pulse mode, 3-level Sensitivity, and 10-min Test Mode).</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="no-print bg-slate-50 border-t border-slate-200 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+                <span class="text-xs text-slate-500 hidden sm:inline">Legrand India Lighting Management System (LMS)</span>
+                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+                    <button onclick="copyDatasheetSummary()" id="copySpecBtn" class="min-h-[42px] px-3 py-2 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold transition cursor-pointer">
+                        <i class="fa-regular fa-copy mr-1"></i> Copy Specs
+                    </button>
+                    <button onclick="window.print()" class="min-h-[42px] px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition cursor-pointer">
+                        <i class="fa-solid fa-print mr-1"></i> Print
+                    </button>
+                    <a id="dsOfficialPdfLink" href="#" target="_blank" rel="noopener noreferrer"
+                        class="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-legrand-red hover:bg-red-700 text-white text-xs font-bold shadow-sm transition">
+                        <i class="fa-solid fa-file-pdf"></i>
+                        <span>Official PDF Datasheet</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Side-by-Side Comparison Modal -->
+    <div id="compareModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-6 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-6xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="bg-slate-900 text-white px-4 sm:px-6 py-4 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-code-compare text-legrand-lime"></i>
+                    <h3 class="text-sm sm:text-base font-bold">Side-by-Side Technical Sensor Comparison</h3>
+                </div>
+                <button onclick="closeCompareModal()" class="w-10 h-10 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition cursor-pointer" aria-label="Close comparison">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-4 sm:p-6 overflow-auto">
+                <table class="w-full text-left border-collapse border border-slate-200 text-xs sm:text-sm" id="compareTable">
+                    <!-- Comparison matrix injected dynamically -->
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: IR Remote 048475 Reference Modal -->
+    <div id="remoteModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-xl w-full overflow-hidden">
+            <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-legrand-lime text-slate-950 shrink-0">048475</span>
+                    <h3 class="text-sm sm:text-base font-bold truncate">GREEN-I-GI-REM-INFRARED Configurator</h3>
+                </div>
+                <button onclick="closeRemoteModal()" class="w-10 h-10 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition cursor-pointer shrink-0" aria-label="Close remote info">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5 sm:p-6 space-y-3 text-xs sm:text-sm max-h-[80vh] overflow-y-auto">
+                <p class="text-slate-600">Universal handheld IR remote configurator for Legrand Green-i presence & motion sensors (Catalogue Page 12).</p>
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <table class="w-full text-left border-collapse">
+                        <tbody class="divide-y divide-slate-200">
+                            <tr><td class="p-3 font-semibold bg-slate-50 w-1/3">Load Control</td><td class="p-3">ON/OFF switching of connected loads; Enable/disable motion indicator LED</td></tr>
+                            <tr><td class="p-3 font-semibold bg-slate-50">Operating Modes</td><td class="p-3">Auto ON / Auto OFF, Manual ON / Auto OFF</td></tr>
+                            <tr><td class="p-3 font-semibold bg-slate-50">Lux Adjustment</td><td class="p-3">Presets (5, 150, 300, 500, 1000, Disable) + ±50 lux steps up to 2000 lux + READ back</td></tr>
+                            <tr><td class="p-3 font-semibold bg-slate-50">Time Delay</td><td class="p-3">Presets (Pulse, 30s, 1m, 5m, 10m, 30m) + ±1 min steps up to 60 min + READ back</td></tr>
+                            <tr><td class="p-3 font-semibold bg-slate-50">Sensitivity</td><td class="p-3">3 selectable levels: Low / Medium / High</td></tr>
+                            <tr><td class="p-3 font-semibold bg-slate-50">Test Mode</td><td class="p-3">Active for 10 minutes with temporary 5-second delay for rapid walk testing</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Embedded Dataset & Application Logic -->
+    <script>
+        /**
+- Complete, verified dataset of all 16 Legrand LMS Sensors
+- Edit `mrp` per sensor below as needed
+         */
+        const SENSORS_DATA = [
+            {
+                catNo: "048736",
+                mrp: 10000,
+                name: "PIR 360° Motion Sensor – Auto ON/OFF",
+                category: "Small, Large & Medium Space",
+                mounting: "Surface (Ceiling)",
+                mountingCategory: "Surface",
+                loadType: "ON/OFF",
+                ipRating: "IP20",
+                ipNumeric: 20,
+                heightMin: 2.2,
+                heightMax: 3.0,
+                heightNominal: 3.0,
+                heightDisplay: "Recommended 2.2 – 3 m (max ~3 m)",
+                detectionAngle: 360,
+                detectionShape: "Circular",
+                coverageDiameterM: 6,
+                coverageLengthM: 6,
+                coverageAreaSqM: 28.3,
+                detectionAreaDisplay: "360° coverage; approx. Ø 6 m at 3 m mounting height",
+                sensingTech: "PIR",
+                applications: ["Meeting Room", "Residential Space", "Corridor", "Passage Ways", "Office"],
+                controlOptions: "Automatic ON/OFF based on presence + daylight threshold (dual control via time & lux settings)",
+                relayOutput: "Integrated relay output (mains switching L → L')",
+                loadOnOutput: "Halogen: 2000 W (8.5 A), CFL: 1000 W (4.3 A), LED: 300 W (1.3 A)",
+                configOption: "Manual setting using potentiometers (time delay & lux adjustment)",
+                irRemoteCompatible: false,
+                wiringTerminals: "Screw terminals; 2 x 1.5 mm² wiring capacity",
+                standbyConsumption: "N/A",
+                timeDelay: "10 seconds to 15 minutes (continuously adjustable)",
+                luxThreshold: "Approx. 3 – 300 lux adjustable",
+                zeroCrossing: "No (standard relay switching)",
+                datasheetPage: 4,
+                datasheetUrl: "https://assets.legrand.com/pim/NP-FT-GT/000000691EN_1.pdf"
+            },
+            {
+                catNo: "048737",
+                mrp: 10000,
+                name: "PIR 360° Motion Sensor",
+                category: "Small, Large & Medium Space",
+                mounting: "Recessed (Ceiling)",
+                mountingCategory: "Recessed",
+                loadType: "ON/OFF",
+                ipRating: "IP20",
+                ipNumeric: 20,
+                heightMin: 2.2,
+                heightMax: 3.0,
+                heightNominal: 3.0,
+                heightDisplay: "Recommended up to 3 m (2.2 – 3 m typical)",
+                detectionAngle: 360,
+                detectionShape: "Circular",
+                coverageDiameterM: 6,
+                coverageLengthM: 6,
+                coverageAreaSqM: 28.3,
+                detectionAreaDisplay: "360° detection; approx. Ø 6 m at 3 m height",
+                sensingTech: "PIR",
+                applications: ["Meeting Room", "Residential Space", "Corridor", "Passage Ways", "Office"],
+                controlOptions: "Automatic ON/OFF based on presence + daylight (lux control via potentiometer)",
+                relayOutput: "Relay output for lighting control (mains switching)",
+                loadOnOutput: "Halogen: 1200 W (5.2 A), CFL: 300 W (1.3 A), LED: 300 W (1.3 A)",
+                configOption: "Manual adjustment via potentiometers (time delay & lux setting)",
+                irRemoteCompatible: false,
+                wiringTerminals: "Screw terminals; 2 x 1.5 mm² wiring",
+                standbyConsumption: "N/A",
+                timeDelay: "10 seconds to 15 minutes",
+                luxThreshold: "Approx. 3 – 300 lux adjustable",
+                zeroCrossing: "No (standard relay switching)",
+                datasheetPage: 4,
+                datasheetUrl: "https://assets.legrand.com/pim/NP-FT-GT/000000692EN_1.pdf"
+            },
+            {
+                catNo: "048738",
+                mrp: 10000,
+                name: "Microwave PIR 360° Motion Sensor",
+                category: "Small, Large & Medium Space",
+                mounting: "Recessed (Ceiling)",
+                mountingCategory: "Recessed",
+                loadType: "ON/OFF",
+                ipRating: "IP20",
+                ipNumeric: 20,
+                heightMin: 1.5,
+                heightMax: 3.0,
+                heightNominal: 3.0,
+                heightDisplay: "Recommended 1.5 – 3 m (typical ~3 m)",
+                detectionAngle: 360,
+                detectionShape: "Circular",
+                coverageDiameterM: 16,
+                coverageLengthM: 16,
+                coverageAreaSqM: 201.1,
+                detectionAreaDisplay: "360° detection; approx. Ø 16 m at 3 m height",
+                sensingTech: "Microwave (MW)",
+                applications: ["Meeting Room", "Residential Space", "Corridor", "Passage Ways", "Office"],
+                controlOptions: "Automatic ON/OFF based on presence + daylight (lux control) + adjustable sensitivity",
+                relayOutput: "Relay output (mains switching, ON/OFF lighting control)",
+                loadOnOutput: "Halogen: 1200 W (5.2 A), CFL: 300 W (1.3 A), LED: 300 W (1.3 A)",
+                configOption: "Manual adjustment via potentiometers (Sensitivity, Time, Lux)",
+                irRemoteCompatible: false,
+                wiringTerminals: "Screw terminals; 2 x 1.5 mm² wiring",
+                standbyConsumption: "N/A",
+                timeDelay: "10 seconds to 12 minutes",
+                luxThreshold: "Approx. 3 – 300 lux adjustable",
+                zeroCrossing: "No (standard relay switching)",
+                datasheetPage: 5,
+                datasheetUrl: "https://assets.legrand.com/pim/NP-FT-GT/000000693EN_1.pdf"
+            },
+            {
+                catNo: "048806",
+                mrp: 10000,
+                name: "Dual Tech Detector Switch",
+                category: "Small, Large & Medium Space",
+                mounting: "Recessed (Ceiling)",
+                mountingCategory: "Recessed",
+                loadType: "ON/OFF",
+                ipRating: "IP20",
+                ipNumeric: 20,
+                heightMin: 2.5,
+                heightMax: 6.0,
+                heightNominal: 6.0,
+                heightDisplay: "Typically 2.5 m to 6 m",
+                detectionAngle: 360,
+                detectionShape: "Circular",
+                coverageDiameterM: 13,
+                coverageLengthM: 13,
+                coverageAreaSqM: 150,
+                detectionAreaDisplay: "360° ceiling detection; Ø 13 m / up to ~150 m²",
+                sensingTech: "Dual Tech (PIR + Ultrasonic)",
+                applications: ["Meeting Room", "Washroom", "Corridor", "Passage Ways", "Office", "Commercial Indoor"],
+                controlOptions: "Auto ON / Auto OFF, Manual ON / Auto OFF, walkthrough mode, remote control via IR configurator",
+                relayOutput: "Normally Open (NO) contact connected to phase",
+                loadOnOutput: "Up to 2000 W (incandescent/halogen), supports fluorescent & LED loads",
+                configOption: "Infrared remote + mobile app (Legrand Close Up) configuration tools",
+                irRemoteCompatible: true,
+                wiringTerminals: "Automatic terminals, 4 terminals; capacity: 2 x 2.5 mm²",
+                standbyConsumption: "N/A",
+                timeDelay: "0 sec to 59 min 59 sec (default 15 min)",
+                luxThreshold: "Adjustable 20 – 1275 lux (default 500 lux)",
+                zeroCrossing: "No (standard relay switching)",
+                datasheetPage: 5,
+                datasheetUrl: "https://assets.legrand.com/pim/NP-FT-GT/S000073480EN_2.pdf"
+            },
+            {
+                catNo: "048450",
+                mrp: 10000,
+                name: "GREEN-I GI-SRW Standard Recessed ON/OFF Presence Sensor",
+                category: "Small, Large & Medium Space",
+                mounting: "Recessed (Ceiling)",
+                mountingCategory: "Recessed",
+                loadType: "ON/OFF",
+                ipRating: "IP41",
+                ipNumeric: 41,
+                heightMin: 2.2,
+                heightMax: 3.0,
+                heightNominal: 2.5,
+                heightDisplay: "~2.5 m (recommended 2.2 – 3 m)",
+                detectionAngle: 360,
+                detectionShape: "Circular",
+                coverageDiameterM: 14,
+                coverageLengthM: 14,
+                coverageAreaSqM: 153.9,
+                detectionAreaDisplay: "360° detection; approx. Ø 14 m diameter at 2.5 m mounting height",
+                sensingTech: "PIR",
+                applications: ["Meeting Room", "Washroom", "Residential Space", "Office", "Commercial Indoor"],
+                controlOptions: "Auto ON/Auto OFF, Manual ON/Auto OFF (via push button), IR remote configuration",
+                relayOutput: "Normally Open (NO) relay output (phase switching)",
+                loadOnOutput: "Resistive Halogen/Incandescent: 2000 W, LED: 350 VA (cosφ ≈ 0.5) & 1000 VA (cosφ = 1), CFL: Integrated 1000 VA / Separate 500 VA",
+                configOption: "Potentiometer (trimmers) + Infrared remote control (Cat. No. 048475)",
+                irRemoteCompatible: true,
+                wiringTerminals: "4 terminals; pluggable terminals; 2 x 1.5 mm² or 1 x 2.5 mm²",
+                standbyConsumption: "~0.1 W (no-load consumption)",
+                timeDelay: "10 sec to 30 min (with pulse option)",
+                luxThreshold: "Adjustable from 5 to 2000 lux",
+                zeroCrossing: "Yes (relay switches loads at zero crossing)",
+                datasheetPage: 6,
+                datasheetUrl: "https://assets.legrand.com/pim/NP-FT-GT/000000682_EN-03.pdf"
+            },
+            {
+                catNo: "048451",
+                mrp: 10000,
+                name: "GREEN-I GI-SRW-D Standard Recessed DALI Sensor",
+                category: "Small, Large, Medium & Outdoor/Semi-Outdoor",
+                mounting: "Recessed (Ceiling)",
+                mountingCategory: "Recessed",
+                loadType: "DALI",
+                ipRating: "IP41",
+                ipNumeric: 41,
+                heightMin: 2.2,
+                heightMax: 3.0,
+                heightNominal: 2.5,
+                heightDisplay: "2.5 m (reference height 2.2 – 3 m)",
+                detectionAngle: 360,
+                detectionShape: "Circular",
+                coverageDiameterM: 14,
+                coverageLengthM: 14,
+                coverageAreaSqM: 153.9,
+                detectionAreaDisplay: "360° detection angle; up to Ø 14 m diameter at 2.5 m mounting height",
+                sensingTech: "PIR",
+                applications: ["Meeting Room", "Washroom", "Residential Space", "Corridor", "Office", "Commercial Indoor", "Staircase"],
+                controlOptions: "DALI lighting control, Presence-based ON/OFF, Lux-level control, Push-button override, Auto ON/Auto OFF, Manual ON/Auto OFF, IR remote",
+                relayOutput: "No relay output; 1 DALI output for bus supply and lighting control",
+                loadOnOutput: "DALI bus current: 56 mA @ 16 V (guaranteed), 75 mA @ 16 V (maximum)",
+                configOption: "Local trimmers (Time Delay & Lux) and Infrared Remote Control (Cat. No. 048475)",
+                irRemoteCompatible: true,
+                wiringTerminals: "3-pin + 2-pin pluggable terminal; capacity: 2 x 1.5 mm² or 1 x 2.5 mm²; stripping length 7 mm",
+                standbyConsumption: "0.17 W",
+                timeDelay: "Adjustable from 10 seconds to 45 minutes",
+                luxThreshold: "Adjustable from 5 lux to 2000 lux",
+                zeroCrossing: "Yes (zero-crossing switching architecture)",
+                datasheetPage: 6,
+                datasheetUrl: "https://assets.legrand.com/pim/NP-FT-GT/000000679_EN-02.pdf"
+            },
+            {
+                catNo: "048452",
+                mrp: 10000,
+                name: "GREEN-I GI-SSW Standard Surface ON/OFF Presence Sensor",
+                category: "Small, Large & Medium Space",
+                mounting: "Surface (Ceiling)",
+                mountingCategory: "Surface",
+                loadType: "ON/OFF",
+                ipRating: "IP40",
+                ipNumeric: 40,
+                heightMin: 2.2,
+                heightMax: 3.0,
+                heightNominal: 2.5,
+                heightDisplay: "~2.5 m (recommended 2.2 – 3 m)",
+                detectionAngle: 360,
+                detectionShape: "Circular",
+                coverageDiameterM: 14,
+                coverageLengthM: 14,
+                coverageAreaSqM: 153.9,
+                detectionAreaDisplay: "360° detection; approx. Ø 14 m diameter at 2.5 m mounting height",
+                sensingTech: "PIR",
+                applications: ["Meeting Room", "Washroom", "Residential Space", "Office", "Commercial Indoor"],
+                controlOptions: "Auto ON/Auto OFF, Manual ON/Auto OFF (via push button), IR remote configuration",
+                relayOutput: "Normally Open (NO) relay output (phase switching)",
+                loadOnOutput: "Resistive Halogen/Incandescent: 2000 W, LED: 350 VA (cosφ ≈ 0.5) & 1000 VA (cosφ = 1), CFL: Integrated 1000 VA / Separate 500 VA",
+                configOption: "Potentiometer (trimmers) + Infrared remote control (Cat. No. 048475)",
+                irRemoteCompatible: true,
+                wiringTerminals: "4 terminals; pluggable terminals; 2 x 1.5 mm² or 1 x 2.5 mm²",
+                standbyConsumption: "~0.1 W (no-load consumption)",
+                timeDelay: "10 sec to 30 min (with pulse option)",
+                luxThreshold: "Adjustable from 5 to 2000 lux",
+                zeroCrossing: "Yes (relay switches loads at zero crossing)",
+                datasheetPage: 7,
+                datasheetUrl: "https://assets.legrand.com/pim/NP-FT-GT/000000682_EN-03.pdf"
+            },
+            {
+                catNo: "048458",
+                mrp: 10000,
+                name: "GREEN-I GI-ISW Wall IP55 ON/OFF Lighting Control Sensor",
+                category: "Small, Medium, Large & Outdoor/Semi-Outdoor",
+                mounting: "Surface (Wall)",
+                mountingCategory: "Surface",
+                loadType: "ON/OFF",
+                ipRating: "IP55",
+                ipNumeric: 55,
+                heightMin: 2.0,
+                heightMax: 3.0,
+                heightNominal: 2.5,
+                heightDisplay: "2.5 m (surface wall mounting)",
+                detectionAngle: 140,
+                detectionShape: "Rectangular",
+                coverageDiameterM: 12,
+                coverageLengthM: 14,
+                coverageAreaSqM: 140,
+                detectionAreaDisplay: "140° detection angle; approx. 10 m × 14 m at 2.5 m height (12 m avg span)",
+                sensingTech: "PIR",
+                applications: ["Meeting Room", "Washroom", "Corridor", "Passage Ways", "Office", "Commercial Indoor", "Staircase", "Outdoor Walls"],
+                controlOptions: "Auto ON/Auto OFF, Manual ON/Auto OFF, Push button override, IR remote control, Test mode",
+                relayOutput: "1 relay output (normally open contact connected to phase)",
+                loadOnOutput: "Up to ~1000 W (incandescent/halogen), LED & fluorescent loads supported",
+                configOption: "Potentiometers (trimmers) + Infrared remote control (Cat. No. 048475)",
+                irRemoteCompatible: true,
+                wiringTerminals: "4 terminals; pluggable terminal; 2 x 1.5 mm² or 1 x 2.5 mm²",
+                standbyConsumption: "~0.1 W (no-load power consumption)",
+                timeDelay: "10 seconds to 30 minutes (up to 60 min via remote)",
+                luxThreshold: "5 to 2000 lux adjustable",
+                zeroCrossing: "Yes (relay switches loads at zero crossing)",
+                datasheetPage: 7,
+                datasheetUrl: "https://assets.legrand.com/pim/NP-FT-GT/000000684_EN-02.pdf"
+            },
+            {
+                catNo: "048460",
+                mrp: 10000,
+                name: "GREEN-I GI-IMW IP55 ON/OFF Lighting Control Sensor",
+                category: "Outdoor / Semi-Outdoor",
+                mounting: "Surface (Ceiling)",
+                mountingCategory: "Surface",
+                loadType: "ON/OFF",
+                ipRating: "IP55",
+                ipNumeric: 55,
+                heightMin: 2.2,
+                heightMax: 3.0,
+                heightNominal: 2.5,
+                heightDisplay: "2.5 m (surface ceiling mounting)",
+                detectionAngle: 360,
+                detectionShape: "Circular",
+                coverageDiameterM: 8,
+                coverageLengthM: 8,
+                coverageAreaSqM: 50.3,
+                detectionAreaDisplay: "360° detection; approx. Ø 8 m diameter at 2.5 m height",
+                sensingTech: "PIR",
+                applications: ["Staircase", "Outdoor Walls", "Ceiling Mounted Indoor/Outdoor"],
+                controlOptions: "Auto ON/Auto OFF, Manual override via push button, IR remote control, Test mode",
+                relayOutput: "1 relay output (normally open contact connected to phase)",
+                loadOnOutput: "Up to ~1000 W (lighting loads incl. LED, fluorescent, halogen, etc.)",
+                configOption: "Potentiometers (trimmer) + Infrared remote control (Cat. No. 048475)",
+                irRemoteCompatible: true,
+                wiringTerminals: "4 terminals; pluggable terminal; 2 x 1.5 mm² or 1 x 2.5 mm²",
+                standbyConsumption: "~0.1 W (no-load power consumption)",
+                timeDelay: "10 seconds to 30 minutes (extendable via remote)",
+                luxThreshold: "5 to 2000 lux adjustable",
+                zeroCrossing: "Yes (relay switches loads at zero crossing)",
+                datasheetPage: 8,
+                datasheetUrl: "https://assets.legrand.com/pim/NP-FT-GT/000000697_EN-03.pdf"
+            },
+            {
+                catNo: "048462",
+                mrp: 10000,
+                name: "GREEN-I GI-MRW Mini Recessed ON/OFF Lighting Control Sensor",
+                category: "Small, Large & Medium Space",
+                mounting: "Recessed (Ceiling)",
+                mountingCategory: "Recessed",
+                loadType: "ON/OFF",
+                ipRating: "IP20",
+                ipNumeric: 20,
+                heightMin: 2.2,
+                heightMax: 3.0,
+                heightNominal: 2.5,
+                heightDisplay: "2.5 m (Recessed, surface ceiling, or luminaire-side mounting)",
+                detectionAngle: 360,
+                detectionShape: "Circular",
+                coverageDiameterM: 10,
+                coverageLengthM: 10,
+                coverageAreaSqM: 78.5,
+                detectionAreaDisplay: "360° detection; approx. Ø 9 – 10 m at 2.5 m height",
+                sensingTech: "PIR",
+                applications: ["Meeting Room", "Washroom", "Residential Space", "Corridor", "Passage Ways", "Office", "Commercial Indoor"],
+                controlOptions: "Auto ON/OFF, Manual ON/Auto OFF via auxiliary switch, IR remote control configuration",
+                relayOutput: "Normally open contact (phase switching)",
+                loadOnOutput: "Up to 2000 W (incandescent), LED loads up to ~240–350 VA, fluorescent & CFL supported",
+                configOption: "Potentiometer (trimmer) + Infrared remote control (Cat. No. 048475)",
+                irRemoteCompatible: true,
+                wiringTerminals: "Terminal capacity: 1.5 mm², supports auxiliary switch wiring",
+                standbyConsumption: "0.1 W (no-load consumption)",
+                timeDelay: "10 sec to 30 min",
+                luxThreshold: "5 to 2000 lux adjustable",
+                zeroCrossing: "Yes (relay switches loads at zero crossing)",
+                datasheetPage: 8,
+                datasheetUrl: "https://assets.legrand.com/pim/NP-FT-GT/000000690_EN-01.pdf"
+            },
+            {
+                catNo: "048463",
+                mrp: 10000,
+                name: "GREEN-I GI-MRW-D Mini Recessed DALI Lighting Control Sensor",
+                category: "Small, Large & Medium Space",
+                mounting: "Recessed (Ceiling)",
+                mountingCategory: "Recessed",
+                loadType: "DALI",
+                ipRating: "IP20",
+                ipNumeric: 20,
+                heightMin: 2.2,
+                heightMax: 3.0,
+                heightNominal: 2.5,
+                heightDisplay: "2.5 m (Flush recessed, surface ceiling, or luminaire-side mounting)",
+                detectionAngle: 360,
+                detectionShape: "Circular",
+                coverageDiameterM: 9,
+                coverageLengthM: 9,
+                coverageAreaSqM: 63.6,
+                detectionAreaDisplay: "360° detection; up to Ø 9 m (tangential) at 2.5 m height",
+                sensingTech: "PIR",
+                applications: ["Meeting Room", "Office", "Commercial Indoor"],
+                controlOptions: "Automatic ON/OFF, Manual ON via auxiliary switch, IR remote configuration",
+                relayOutput: "DALI bus output / NO contact connected to phase",
+                loadOnOutput: "DALI lighting control; up to 20 (guaranteed) / 30 (max) ballasts; 56 mA output typical",
+                configOption: "Trimmers (potentiometers) + IR remote control (Cat. No. 048475)",
+                irRemoteCompatible: true,
+                wiringTerminals: "Terminal capacity: 1.5 mm²; DALI bus up to 300 m depending on cable size",
+                standbyConsumption: "0.1 W (no-load consumption)",
+                timeDelay: "10 sec to 45 min (via trimmer or remote)",
+                luxThreshold: "5 to 2000 lux adjustable",
+                zeroCrossing: "Yes (relay switches loads at zero crossing)",
+                datasheetPage: 9,
+                datasheetUrl: "https://assets.legrand.com/pim/NP-FT-GT/000000694_EN-02.pdf"
+            },
+            {
+                catNo: "048466",
+                mrp: 10000,
+                name: "GREEN-I GI-CRW Corridor Recessed ON/OFF Lighting Control Sensor",
+                category: "Large & Medium Space (Corridors)",
+                mounting: "Recessed (Ceiling)",
+                mountingCategory: "Recessed",
+                loadType: "ON/OFF",
+                ipRating: "IP41",
+                ipNumeric: 41,
+                heightMin: 2.2,
+                heightMax: 3.0,
+                heightNominal: 2.5,
+                heightDisplay: "~2.5 m (recommended for corridor coverage)",
+                detectionAngle: 360,
+                detectionShape: "Rectangular",
+                coverageDiameterM: 5,
+                coverageLengthM: 24,
+                coverageAreaSqM: 120,
+                detectionAreaDisplay: "Approx. 5 m × 24 m rectangular corridor coverage",
+                sensingTech: "PIR",
+                applications: ["Corridor", "Passage Ways", "Commercial Indoor"],
+                controlOptions: "Auto ON / Auto OFF, Manual ON / Auto OFF, Push button override, IR remote configuration",
+                relayOutput: "1 relay output (normally open contact, phase switching)",
+                loadOnOutput: "LED (up to 1000 VA), Incandescent/Halogen (~1000 W), Fluorescent, CFL, Contactor loads supported",
+                configOption: "Potentiometer (trimmers) + Infrared remote control (Cat. No. 048475)",
+                irRemoteCompatible: true,
+                wiringTerminals: "4 terminals, pluggable, capacity: 2 x 1.5 mm² or 1 x 2.5 mm²",
+                standbyConsumption: "0.1 W",
+                timeDelay: "10 seconds to 30 minutes (extendable via remote)",
+                luxThreshold: "5 to 2000 lux adjustable",
+                zeroCrossing: "Yes (relay switches loads at zero crossing)",
+                datasheetPage: 9,
+                datasheetUrl: "https://assets.legrand.com/pim/NP-FT-GT/000000683_EN-03.pdf"
+            },
+            {
+                catNo: "048468",
+                mrp: 10000,
+                name: "GREEN-I GI-CSW Corridor Surface ON/OFF Lighting Control Sensor",
+                category: "Large & Medium Space (Corridors)",
+                mounting: "Surface (Ceiling)",
+                mountingCategory: "Surface",
+                loadType: "ON/OFF",
+                ipRating: "IP40",
+                ipNumeric: 40,
+                heightMin: 2.2,
+                heightMax: 3.0,
+                heightNominal: 2.5,
+                heightDisplay: "~2.5 m recommended",
+                detectionAngle: 360,
+                detectionShape: "Rectangular",
+                coverageDiameterM: 5,
+                coverageLengthM: 24,
+                coverageAreaSqM: 120,
+                detectionAreaDisplay: "Approx. 5 m × 24 m rectangular corridor coverage",
+                sensingTech: "PIR",
+                applications: ["Corridor", "Passage Ways", "Commercial Indoor"],
+                controlOptions: "Auto ON/Auto OFF, Manual ON/Auto OFF, push button override, IR remote control",
+                relayOutput: "1 relay output, normally open contact (phase switching)",
+                loadOnOutput: "LED (~350 VA), Incandescent/Halogen (~1000 W), Fluorescent, CFL, Contactor loads",
+                configOption: "Potentiometer (trimmer) + Infrared remote control (Cat. No. 048475)",
+                irRemoteCompatible: true,
+                wiringTerminals: "4 terminals, pluggable; capacity: 2 x 1.5 mm² or 1 x 2.5 mm²",
+                standbyConsumption: "0.1 W",
+                timeDelay: "10 sec to 30 min (extendable via remote)",
+                luxThreshold: "5 to 2000 lux",
+                zeroCrossing: "Yes (relay switches loads at zero crossing)",
+                datasheetPage: 10,
+                datasheetUrl: "https://assets.legrand.com/pim/NP-FT-GT/000000683_EN-03.pdf"
+            },
+            {
+                catNo: "048470",
+                mrp: 10000,
+                name: "GREEN-I GI-BOW Batten Mount ON/OFF Sensor",
+                category: "Small, Medium, Large, Outdoor & High Ceiling",
+                mounting: "Batten Mounted",
+                mountingCategory: "Batten Mounted",
+                loadType: "ON/OFF",
+                ipRating: "IP65",
+                ipNumeric: 65,
+                heightMin: 2.5,
+                heightMax: 4.0,
+                heightNominal: 2.8,
+                heightDisplay: "Recommended mounting height 2.8 m (2.5 – 4 m)",
+                detectionAngle: 360,
+                detectionShape: "Circular",
+                coverageDiameterM: 9,
+                coverageLengthM: 9,
+                coverageAreaSqM: 63.6,
+                detectionAreaDisplay: "360° detection pattern, up to Ø 9 m diameter at 2.5–2.8 m mounting height",
+                sensingTech: "PIR",
+                applications: ["Meeting Room", "Residential Space", "Corridor", "Office", "Commercial Indoor", "Staircase", "Outdoor Walls", "Ceiling Mounted Indoor/Outdoor", "Industrial Area"],
+                controlOptions: "Auto ON/Auto OFF, Manual ON/Auto OFF, Lux-based switching, Pulse mode, Auxiliary push-button override, IR remote",
+                relayOutput: "1 Normally Open (NO) relay output connected to phase for ON/OFF lighting control",
+                loadOnOutput: "Max relay rating 8.5 A. LED up to 240 VA, Incandescent/Halogen up to 2000 W, Fluorescent up to 10x(2x36 W), Contactors up to 2 A",
+                configOption: "Onboard potentiometers (Lux & Time settings) and IR Remote Control (Cat. No. 048475)",
+                irRemoteCompatible: true,
+                wiringTerminals: "4-wire pluggable terminal (Black, Blue, Brown, Grey); capacity 4 x 1 mm²",
+                standbyConsumption: "0.1 W (no-load power consumption)",
+                timeDelay: "Adjustable from 10 seconds to 30 minutes; pulse mode available",
+                luxThreshold: "Adjustable from 5 lux to 2000 lux",
+                zeroCrossing: "Yes – relay output switches loads at the zero crossing",
+                datasheetPage: 10,
+                datasheetUrl: "https://assets.legrand.com/pim/NP-FT-GT/000000680_EN-01.pdf"
+            },
+            {
+                catNo: "048471",
+                mrp: 10000,
+                name: "GREEN-I GI-HRW Highbay Recessed ON/OFF Lighting Control Sensor",
+                category: "High Ceiling Areas",
+                mounting: "Recessed (Ceiling)",
+                mountingCategory: "Recessed",
+                loadType: "ON/OFF",
+                ipRating: "IP41",
+                ipNumeric: 41,
+                heightMin: 6.0,
+                heightMax: 12.0,
+                heightNominal: 10.0,
+                heightDisplay: "Typically 10 m (Highbay range 6 – 12 m)",
+                detectionAngle: 360,
+                detectionShape: "Circular",
+                coverageDiameterM: 26,
+                coverageLengthM: 26,
+                coverageAreaSqM: 530.9,
+                detectionAreaDisplay: "360° coverage; approx. Ø 26 m diameter at 10 m mounting height",
+                sensingTech: "PIR",
+                applications: ["Industrial Area", "Logistic Area", "Warehouse"],
+                controlOptions: "Auto ON/OFF, Manual ON/Auto OFF, Auxiliary push-button override",
+                relayOutput: "Normally Open (NO) contact, phase switching",
+                loadOnOutput: "Up to approx. 2000 W (resistive); supports LED, fluorescent, halogen, etc.",
+                configOption: "Trimmer (potentiometer) + Infrared remote control (Cat. No. 048475)",
+                irRemoteCompatible: true,
+                wiringTerminals: "4 terminals, pluggable; 2 x 1.5 mm² or 1 x 2.5 mm²",
+                standbyConsumption: "0.1 W (no-load power consumption)",
+                timeDelay: "10 seconds to 30 minutes",
+                luxThreshold: "5 to 2000 lux",
+                zeroCrossing: "Yes (relay switches at zero crossing)",
+                datasheetPage: 11,
+                datasheetUrl: "https://assets.legrand.com/pim/NP-FT-GT/000000681_EN-02.pdf"
+            },
+            {
+                catNo: "048473",
+                mrp: 10000,
+                name: "GREEN-I GI-HRW Highbay Surface ON/OFF Lighting Control Sensor",
+                category: "High Ceiling Areas",
+                mounting: "Surface (Ceiling)",
+                mountingCategory: "Surface",
+                loadType: "ON/OFF",
+                ipRating: "IP55",
+                ipNumeric: 55,
+                heightMin: 6.0,
+                heightMax: 12.0,
+                heightNominal: 10.0,
+                heightDisplay: "Typically 10 m (Highbay range 6 – 12 m)",
+                detectionAngle: 360,
+                detectionShape: "Circular",
+                coverageDiameterM: 26,
+                coverageLengthM: 26,
+                coverageAreaSqM: 530.9,
+                detectionAreaDisplay: "360° coverage; approx. Ø 26 m diameter at 10 m height",
+                sensingTech: "PIR",
+                applications: ["Industrial Area", "Logistic Area", "Warehouse"],
+                controlOptions: "Auto ON/OFF, Manual ON/Auto OFF, push-button override (auxiliary input)",
+                relayOutput: "Normally Open (NO) contact; phase switching",
+                loadOnOutput: "Up to 2000 W (resistive); supports LED, fluorescent, halogen loads",
+                configOption: "Trimmer (potentiometer) + Infrared remote control (Cat. No. 048475)",
+                irRemoteCompatible: true,
+                wiringTerminals: "4 terminals, pluggable; 2 x 1.5 mm² or 1 x 2.5 mm²",
+                standbyConsumption: "0.1 W (no-load power consumption)",
+                timeDelay: "10 seconds to 30 minutes",
+                luxThreshold: "5 to 2000 lux",
+                zeroCrossing: "Yes (relay switches at zero crossing)",
+                datasheetPage: 11,
+                datasheetUrl: "https://assets.legrand.com/pim/NP-FT-GT/000000681_EN-02.pdf"
+            }
+        ];
+
+        // Application State
+        const state = {
+            discountPercent: 0,
+            search: "",
+            application: "ALL",
+            mounting: "ALL",
+            loadType: "ALL",
+            minIP: 0,
+            sensingTech: "ALL",
+            programmable: "ALL",
+            targetHeight: null,
+            minDiameter: null,
+            sortBy: "cat_asc",
+            compareList: [],
+            activeDatasheetSensor: null
+        };
+
+        // DOM References
+        const els = {
+            filterSidebar: document.getElementById("filterSidebar"),
+            mobileFilterBackdrop: document.getElementById("mobileFilterBackdrop"),
+            mobileFilterCountBadge: document.getElementById("mobileFilterCountBadge"),
+            drawerResultCount: document.getElementById("drawerResultCount"),
+            discountInput: document.getElementById("discountInput"),
+            discountStatusBadge: document.getElementById("discountStatusBadge"),
+            toolbarDiscountBadge: document.getElementById("toolbarDiscountBadge"),
+            searchInput: document.getElementById("searchInput"),
+            applicationSelect: document.getElementById("applicationSelect"),
+            mountingSelect: document.getElementById("mountingSelect"),
+            loadBtns: document.querySelectorAll(".load-btn"),
+            ipSelect: document.getElementById("ipSelect"),
+            techSelect: document.getElementById("techSelect"),
+            progBtns: document.querySelectorAll(".prog-btn"),
+            heightRange: document.getElementById("heightRange"),
+            heightValueBadge: document.getElementById("heightValueBadge"),
+            diameterRange: document.getElementById("diameterRange"),
+            diameterValueBadge: document.getElementById("diameterValueBadge"),
+            sortSelect: document.getElementById("sortSelect"),
+            resultsCount: document.getElementById("resultsCount"),
+            activeFilterIndicator: document.getElementById("activeFilterIndicator"),
+            sensorsGrid: document.getElementById("sensorsGrid"),
+            emptyState: document.getElementById("emptyState"),
+            compareBar: document.getElementById("compareBar"),
+            compareCount: document.getElementById("compareCount"),
+            compareChips: document.getElementById("compareChips"),
+            toastBanner: document.getElementById("toastBanner"),
+            toastMessage: document.getElementById("toastMessage")
+        };
+
+        /**
+- Currency & Net Value Helpers
+         */
+        function formatINR(amount) {
+            return "₹" + Number(amount).toLocaleString("en-IN", {
+                minimumFractionDigits: amount % 1 === 0 ? 0 : 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function getNetPrice(mrp) {
+            const disc = Math.min(100, Math.max(0, state.discountPercent || 0));
+            return mrp * (1 - disc / 100);
+        }
+
+        /**
+- Mobile Filter Drawer Controls
+         */
+        function openMobileFilterDrawer() {
+            els.filterSidebar.classList.remove("-translate-x-full");
+            els.mobileFilterBackdrop.classList.remove("hidden");
+            document.body.classList.add("overflow-hidden");
+        }
+
+        function closeMobileFilterDrawer() {
+            els.filterSidebar.classList.add("-translate-x-full");
+            els.mobileFilterBackdrop.classList.add("hidden");
+            document.body.classList.remove("overflow-hidden");
+        }
+
+        /**
+- Toast Helper
+         */
+        let toastTimeout = null;
+        function showToast(msg) {
+            els.toastMessage.textContent = msg;
+            els.toastBanner.classList.remove("hidden");
+            els.toastBanner.classList.add("flex");
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                els.toastBanner.classList.add("hidden");
+                els.toastBanner.classList.remove("flex");
+            }, 3000);
+        }
+
+        /**
+- Native Mobile Share API with Clipboard Fallback
+         */
+        async function shareTool() {
+            const shareUrl = window.location.href;
+            const shareData = {
+                title: "Legrand LMS Sensor Selection Tool",
+                text: "Check out the Legrand LMS Sensor Selection Tool (Designed & Developed by Ahmedabad Team) to pick the right occupancy/presence sensor and view official datasheets:",
+                url: shareUrl
+            };
+
+            if (navigator.share) {
+                try {
+                    await navigator.share(shareData);
+                    return;
+                } catch (err) {
+                    if (err && err.name === "AbortError") return;
+                }
+            }
+
+            // Fallback: copy URL to clipboard using execCommand for universal compatibility
+            const tempInput = document.createElement("textarea");
+            tempInput.value = shareUrl;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+
+            if (shareUrl.startsWith("file://")) {
+                showToast("Local file path copied! Host on GitHub Pages/Netlify to share via WhatsApp.");
+            } else {
+                showToast("Tool link copied to clipboard! Ready to paste & share.");
+            }
+        }
+
+        /**
+- Initialize Event Listeners and Initial Render
+         */
+        function init() {
+            els.discountInput.addEventListener("input", (e) => {
+                let val = parseFloat(e.target.value);
+                if (isNaN(val) || val < 0) {
+                    val = 0;
+                } else if (val > 100) {
+                    val = 100;
+                    e.target.value = 100;
+                }
+                state.discountPercent = val;
+
+                if (val > 0) {
+                    els.discountStatusBadge.textContent = `${val}% Off`;
+                    els.discountStatusBadge.className = "font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-600 text-white";
+                    els.toolbarDiscountBadge.textContent = `Discount Applied: ${val}%`;
+                    els.toolbarDiscountBadge.classList.remove("hidden");
+                } else {
+                    els.discountStatusBadge.textContent = "0% Off";
+                    els.discountStatusBadge.className = "font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-white text-slate-500 border border-amber-200";
+                    els.toolbarDiscountBadge.classList.add("hidden");
+                }
+                render();
+            });
+
+            els.searchInput.addEventListener("input", (e) => {
+                state.search = e.target.value.trim().toLowerCase();
+                render();
+            });
+
+            els.applicationSelect.addEventListener("change", (e) => {
+                state.application = e.target.value;
+                render();
+            });
+
+            els.mountingSelect.addEventListener("change", (e) => {
+                state.mounting = e.target.value;
+                render();
+            });
+
+            els.loadBtns.forEach(btn => {
+                btn.addEventListener("click", () => {
+                    els.loadBtns.forEach(b => {
+                        b.classList.remove("bg-white", "text-slate-900", "shadow-sm");
+                        b.classList.add("text-slate-600");
+                    });
+                    btn.classList.add("bg-white", "text-slate-900", "shadow-sm");
+                    btn.classList.remove("text-slate-600");
+                    state.loadType = btn.dataset.load;
+                    render();
+                });
+            });
+
+            els.ipSelect.addEventListener("change", (e) => {
+                state.minIP = parseInt(e.target.value, 10) || 0;
+                render();
+            });
+
+            els.techSelect.addEventListener("change", (e) => {
+                state.sensingTech = e.target.value;
+                render();
+            });
+
+            els.progBtns.forEach(btn => {
+                btn.addEventListener("click", () => {
+                    els.progBtns.forEach(b => {
+                        b.classList.remove("bg-white", "text-slate-900", "shadow-sm");
+                        b.classList.add("text-slate-600");
+                    });
+                    btn.classList.add("bg-white", "text-slate-900", "shadow-sm");
+                    btn.classList.remove("text-slate-600");
+                    state.programmable = btn.dataset.prog;
+                    render();
+                });
+            });
+
+            els.heightRange.addEventListener("input", (e) => {
+                const val = parseFloat(e.target.value);
+                if (val <= 1.0) {
+                    state.targetHeight = null;
+                    els.heightValueBadge.textContent = "Any Height";
+                    els.heightValueBadge.className = "font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200";
+                } else {
+                    state.targetHeight = val;
+                    els.heightValueBadge.textContent = `${val.toFixed(1)} m`;
+                    els.heightValueBadge.className = "font-mono text-xs font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200";
+                }
+                render();
+            });
+
+            els.diameterRange.addEventListener("input", (e) => {
+                const val = parseInt(e.target.value, 10);
+                if (val <= 0) {
+                    state.minDiameter = null;
+                    els.diameterValueBadge.textContent = "Any Span";
+                    els.diameterValueBadge.className = "font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200";
+                } else {
+                    state.minDiameter = val;
+                    els.diameterValueBadge.textContent = `≥ ${val} m`;
+                    els.diameterValueBadge.className = "font-mono text-xs font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200";
+                }
+                render();
+            });
+
+            els.sortSelect.addEventListener("change", (e) => {
+                state.sortBy = e.target.value;
+                render();
+            });
+
+            // Close modals and drawers on Escape key
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") {
+                    closeDatasheetModal();
+                    closeCompareModal();
+                    closeRemoteModal();
+                    closeMobileFilterDrawer();
+                }
+            });
+
+            render();
+        }
+
+        /**
+- Count Active Filters for Mobile Badge
+         */
+        function getActiveFilterCount() {
+            let count = 0;
+            if (state.discountPercent > 0) count++;
+            if (state.search !== "") count++;
+            if (state.application !== "ALL") count++;
+            if (state.mounting !== "ALL") count++;
+            if (state.loadType !== "ALL") count++;
+            if (state.minIP > 0) count++;
+            if (state.sensingTech !== "ALL") count++;
+            if (state.programmable !== "ALL") count++;
+            if (state.targetHeight !== null) count++;
+            if (state.minDiameter !== null) count++;
+            return count;
+        }
+
+        /**
+- Filter & Sort Sensors based on active user criteria
+         */
+        function getFilteredSensors() {
+            const results = SENSORS_DATA.filter(sensor => {
+                // 1. Keyword / Cat. No. search
+                if (state.search) {
+                    const haystack = `${sensor.catNo} ${sensor.mrp} ${sensor.name} ${sensor.category} ${sensor.sensingTech} ${sensor.loadType} ${sensor.applications.join(" ")}`.toLowerCase();
+                    if (!haystack.includes(state.search)) return false;
+                }
+
+                // 2. Application Area
+                if (state.application !== "ALL" && !sensor.applications.includes(state.application)) {
+                    return false;
+                }
+
+                // 3. Mounting Type
+                if (state.mounting !== "ALL") {
+                    const matchesCategory = sensor.mountingCategory.toLowerCase() === state.mounting.toLowerCase();
+                    const matchesExact = sensor.mounting.toLowerCase() === state.mounting.toLowerCase();
+                    if (!matchesCategory && !matchesExact) {
+                        return false;
+                    }
+                }
+
+                // 4. Load / Control Protocol
+                if (state.loadType !== "ALL" && sensor.loadType !== state.loadType) {
+                    return false;
+                }
+
+                // 5. Minimum IP Rating
+                if (state.minIP > 0 && sensor.ipNumeric < state.minIP) {
+                    return false;
+                }
+
+                // 6. Sensing Technique
+                if (state.sensingTech !== "ALL" && sensor.sensingTech !== state.sensingTech) {
+                    return false;
+                }
+
+                // 7. Programmable / Configurable Mode (Manual vs Remote)
+                if (state.programmable !== "ALL") {
+                    if (state.programmable === "Remote" && !sensor.irRemoteCompatible) return false;
+                    if (state.programmable === "Manual" && sensor.irRemoteCompatible) return false;
+                }
+
+                // 8. Target Ceiling / Mount Height
+                if (state.targetHeight !== null) {
+                    if (state.targetHeight < sensor.heightMin || state.targetHeight > sensor.heightMax) {
+                        return false;
+                    }
+                }
+
+                // 9. Minimum Detection Diameter / Max Span
+                if (state.minDiameter !== null) {
+                    const maxReach = Math.max(sensor.coverageDiameterM, sensor.coverageLengthM);
+                    if (maxReach < state.minDiameter) {
+                        return false;
+                    }
+                }
+
+                return true;
+            });
+
+            // Sort matching results
+            return results.sort((a, b) => {
+                switch (state.sortBy) {
+                    case "height_desc":
+                        return b.heightNominal - a.heightNominal;
+                    case "coverage_desc":
+                        return b.coverageAreaSqM - a.coverageAreaSqM;
+                    case "ip_desc":
+                        return b.ipNumeric - a.ipNumeric;
+                    case "cat_asc":
+                    default:
+                        return a.catNo.localeCompare(b.catNo);
+                }
+            });
+        }
+
+        /**
+- Render Sensor Grid & UI Badges
+         */
+        function render() {
+            const filtered = getFilteredSensors();
+            const activeCount = getActiveFilterCount();
+
+            // Update counts & active indicators
+            els.resultsCount.textContent = `Showing ${filtered.length} of ${SENSORS_DATA.length} Sensors`;
+            els.drawerResultCount.textContent = filtered.length;
+
+            if (activeCount > 0) {
+                els.activeFilterIndicator.classList.remove("hidden");
+                els.mobileFilterCountBadge.textContent = activeCount;
+                els.mobileFilterCountBadge.classList.remove("hidden");
+            } else {
+                els.activeFilterIndicator.classList.add("hidden");
+                els.mobileFilterCountBadge.classList.add("hidden");
+            }
+
+            // Toggle empty state
+            if (filtered.length === 0) {
+                els.sensorsGrid.innerHTML = "";
+                els.emptyState.classList.remove("hidden");
+                return;
+            } else {
+                els.emptyState.classList.add("hidden");
+            }
+
+            // Build Sensor Cards
+            els.sensorsGrid.innerHTML = filtered.map(sensor => {
+                const isCompared = state.compareList.includes(sensor.catNo);
+                const mrpFormatted = formatINR(sensor.mrp);
+                const netFormatted = formatINR(getNetPrice(sensor.mrp));
+                const hasDiscount = state.discountPercent > 0;
+
+                const loadBadgeClass = sensor.loadType === "DALI"
+                    ? "bg-purple-50 text-purple-700 border-purple-200"
+                    : "bg-emerald-50 text-emerald-700 border-emerald-200";
+
+                const ipBadgeClass = sensor.ipNumeric >= 55
+                    ? "bg-sky-50 text-sky-700 border-sky-200"
+                    : "bg-slate-100 text-slate-700 border-slate-200";
+
+                const coverageText = sensor.detectionShape === "Rectangular"
+                    ? (sensor.catNo === "048458" ? "10 × 14 m" : "5 × 24 m")
+                    : `Ø ${sensor.coverageDiameterM} m`;
+
+                return `
+                <article class="bg-white rounded-xl border ${isCompared ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-slate-200'} shadow-sm hover:shadow-md transition flex flex-col justify-between overflow-hidden">
+                    <div class="p-4 sm:p-5">
+                        <!-- Top Row: Cat No, Badges & Compare Checkbox -->
+                        <div class="flex items-start justify-between gap-2 mb-2.5">
+                            <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                                <span class="font-mono text-xs font-extrabold px-2.5 py-1 rounded-md bg-slate-900 text-white tracking-wide">
+                                    ${sensor.catNo}
+                                </span>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded border ${loadBadgeClass}">
+                                    ${sensor.loadType}
+                                </span>
+                                <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded border ${ipBadgeClass}">
+                                    ${sensor.ipRating}
+                                </span>
+                            </div>
+
+                            <label class="inline-flex items-center gap-1.5 min-h-[36px] px-1.5 text-xs font-medium text-slate-500 hover:text-slate-800 cursor-pointer select-none shrink-0">
+                                <input type="checkbox" ${isCompared ? "checked" : ""} onchange="toggleCompare('${sensor.catNo}')"
+                                    class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer">
+                                <span>Compare</span>
+                            </label>
+                        </div>
+
+                        <!-- Pricing Strip: MRP & Net Value -->
+                        <div class="flex items-center justify-between gap-2 bg-amber-50/80 border border-amber-200/80 rounded-lg px-3 py-2 mb-3">
+                            <div>
+                                <span class="text-[10px] uppercase font-bold text-amber-800 block leading-none">MRP</span>
+                                <span class="font-mono text-xs sm:text-sm font-bold ${hasDiscount ? 'line-through text-slate-500' : 'text-amber-950'}">${mrpFormatted}</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-[10px] uppercase font-bold text-emerald-800 block leading-none">
+                                    Net Value ${hasDiscount ? `(-${state.discountPercent}%)` : ''}
+                                </span>
+                                <span class="font-mono text-xs sm:text-sm font-extrabold text-emerald-700">${netFormatted}</span>
+                            </div>
+                        </div>
+
+                        <!-- Sensor Model Title -->
+                        <h3 class="text-sm font-bold text-slate-900 leading-snug mb-3 min-h-[2.5rem]">
+                            ${sensor.name}
+                        </h3>
+
+                        <!-- Key Engineering Specs Grid -->
+                        <div class="grid grid-cols-2 gap-2.5 text-xs bg-slate-50 p-3 rounded-lg border border-slate-100 mb-3.5">
+                            <div>
+                                <span class="text-[10px] uppercase font-semibold text-slate-400 block">Mounting</span>
+                                <span class="font-semibold text-slate-800">${sensor.mounting}</span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] uppercase font-semibold text-slate-400 block">Sensing Tech</span>
+                                <span class="font-semibold text-slate-800">${sensor.sensingTech}</span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] uppercase font-semibold text-slate-400 block">Install Height</span>
+                                <span class="font-mono font-semibold text-slate-800">${sensor.heightNominal} m <span class="text-[10px] font-normal text-slate-500">(${sensor.heightMin}–${sensor.heightMax}m)</span></span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] uppercase font-semibold text-slate-400 block">Coverage (${sensor.detectionAngle}°)</span>
+                                <span class="font-mono font-semibold text-emerald-700">${coverageText}</span>
+                            </div>
+                        </div>
+
+                        <!-- Applications Tags -->
+                        <div>
+                            <span class="text-[10px] uppercase font-semibold text-slate-400 block mb-1.5">Suitable Applications</span>
+                            <div class="flex flex-wrap gap-1">
+                                ${sensor.applications.map(app => {
+                                    const isHighlighted = state.application === app;
+                                    return `<span class="text-[11px] px-2 py-0.5 rounded-md ${isHighlighted ? 'bg-orange-100 text-orange-800 font-bold border border-orange-200' : 'bg-slate-100 text-slate-600'}">${app}</span>`;
+                                }).join("")}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card Action Footer: Quick Specs + Official PDF Datasheet Link -->
+                    <div class="px-4 sm:px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
+                        <button onclick="openDatasheet('${sensor.catNo}')"
+                            class="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold transition cursor-pointer">
+                            <i class="fa-solid fa-table-list text-slate-500"></i>
+                            <span>Quick Specs</span>
+                        </button>
+                        <a href="${sensor.datasheetUrl}" target="_blank" rel="noopener noreferrer"
+                            class="min-h-[42px] flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-legrand-red text-white text-xs font-bold transition shadow-xs">
+                            <i class="fa-solid fa-file-pdf text-legrand-lime"></i>
+                            <span>Technical Datasheet</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px] opacity-80"></i>
+                        </a>
+                    </div>
+                </article>
+                `;
+            }).join("");
+        }
+
+        /**
+- Reset All Filters
+         */
+        function resetAllFilters() {
+            state.discountPercent = 0;
+            state.search = "";
+            state.application = "ALL";
+            state.mounting = "ALL";
+            state.loadType = "ALL";
+            state.minIP = 0;
+            state.sensingTech = "ALL";
+            state.programmable = "ALL";
+            state.targetHeight = null;
+            state.minDiameter = null;
+
+            els.discountInput.value = "";
+            els.discountStatusBadge.textContent = "0% Off";
+            els.discountStatusBadge.className = "font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-white text-slate-500 border border-amber-200";
+            els.toolbarDiscountBadge.classList.add("hidden");
+
+            els.searchInput.value = "";
+            els.applicationSelect.value = "ALL";
+            els.mountingSelect.value = "ALL";
+            els.ipSelect.value = "0";
+            els.techSelect.value = "ALL";
+            els.heightRange.value = "1.0";
+            els.heightValueBadge.textContent = "Any Height";
+            els.heightValueBadge.className = "font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200";
+            els.diameterRange.value = "0";
+            els.diameterValueBadge.textContent = "Any Span";
+            els.diameterValueBadge.className = "font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200";
+
+            els.loadBtns.forEach(b => {
+                if (b.dataset.load === "ALL") {
+                    b.classList.add("bg-white", "text-slate-900", "shadow-sm");
+                    b.classList.remove("text-slate-600");
+                } else {
+                    b.classList.remove("bg-white", "text-slate-900", "shadow-sm");
+                    b.classList.add("text-slate-600");
+                }
+            });
+
+            els.progBtns.forEach(b => {
+                if (b.dataset.prog === "ALL") {
+                    b.classList.add("bg-white", "text-slate-900", "shadow-sm");
+                    b.classList.remove("text-slate-600");
+                } else {
+                    b.classList.remove("bg-white", "text-slate-900", "shadow-sm");
+                    b.classList.add("text-slate-600");
+                }
+            });
+
+            render();
+        }
+
+        /**
+- Technical Datasheet Modal Controls
+         */
+        function openDatasheet(catNo) {
+            const sensor = SENSORS_DATA.find(s => s.catNo === catNo);
+            if (!sensor) return;
+            state.activeDatasheetSensor = sensor;
+
+            const mrpFormatted = formatINR(sensor.mrp);
+            const netFormatted = formatINR(getNetPrice(sensor.mrp));
+            const discLabel = state.discountPercent > 0 ? `Net Value (-${state.discountPercent}%)` : "Net Value";
+
+            document.getElementById("dsCatNo").textContent = `CAT. NO. ${sensor.catNo}`;
+            document.getElementById("dsPageRef").textContent = `Catalogue Page ${sensor.datasheetPage}`;
+            document.getElementById("dsTitle").textContent = sensor.name;
+
+            document.getElementById("dsQuickMrp").textContent = mrpFormatted;
+            document.getElementById("dsQuickNetLabel").textContent = discLabel;
+            document.getElementById("dsQuickNet").textContent = netFormatted;
+            document.getElementById("dsQuickMount").textContent = sensor.mounting;
+            document.getElementById("dsQuickLoad").textContent = sensor.loadType;
+            document.getElementById("dsQuickIP").textContent = sensor.ipRating;
+            document.getElementById("dsQuickTech").textContent = sensor.sensingTech;
+
+            document.getElementById("dsApplications").innerHTML = sensor.applications.map(app =>
+                `<span class="px-2.5 py-1 rounded-md bg-white border border-emerald-200 text-emerald-900 text-xs font-semibold">${app}</span>`
+            ).join("");
+
+            const specRows = [
+                ["MRP (Incl. of all taxes)", `<span class="font-mono font-bold text-amber-800">${mrpFormatted}</span>`],
+                ["Discount Applied", `<span class="font-mono font-semibold text-slate-700">${state.discountPercent}%</span>`],
+                ["Net Value", `<span class="font-mono font-extrabold text-emerald-700">${netFormatted}</span>`],
+                ["Product Category", sensor.category],
+                ["Detection Technology", sensor.sensingTech],
+                ["Detection Angle", `${sensor.detectionAngle}°`],
+                ["Area of Detection", sensor.detectionAreaDisplay],
+                ["Control Options", sensor.controlOptions],
+                ["Relay / Bus Output", sensor.relayOutput],
+                ["Load on Output", sensor.loadOnOutput],
+                ["Mounting Option", sensor.mounting],
+                ["Standard Mounting Height", sensor.heightDisplay],
+                ["Configuration Option", sensor.configOption],
+                ["Wiring Option Terminal", sensor.wiringTerminals],
+                ["Standby Consumption", sensor.standbyConsumption],
+                ["Adjustable Time Delay", sensor.timeDelay],
+                ["Light Level Threshold", sensor.luxThreshold],
+                ["IP Rating", sensor.ipRating],
+                ["Zero Crossing Switching", sensor.zeroCrossing]
+            ];
+
+            document.getElementById("dsSpecTableBody").innerHTML = specRows.map(([param, val]) => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-2.5 px-4 font-semibold text-slate-700 bg-slate-50/60">${param}</td>
+                    <td class="py-2.5 px-4 text-slate-900">${val}</td>
+                </tr>
+            `).join("");
+
+            const remoteNote = document.getElementById("dsRemoteNote");
+            if (sensor.irRemoteCompatible) {
+                remoteNote.classList.remove("hidden");
+            } else {
+                remoteNote.classList.add("hidden");
+            }
+
+            const pdfLink = document.getElementById("dsOfficialPdfLink");
+            if (pdfLink) {
+                pdfLink.href = sensor.datasheetUrl;
+            }
+
+            document.getElementById("datasheetModal").classList.remove("hidden");
+        }
+
+        function closeDatasheetModal() {
+            document.getElementById("datasheetModal").classList.add("hidden");
+        }
+
+        function copyDatasheetSummary() {
+            const s = state.activeDatasheetSensor;
+            if (!s) return;
+            const text = [
+                `LEGRAND LMS SENSOR SPECIFICATION`,
+                `Cat. No.: ${s.catNo} | ${s.name}`,
+                `MRP: ${formatINR(s.mrp)} | Discount: ${state.discountPercent}% | Net Value: ${formatINR(getNetPrice(s.mrp))}`,
+                `Mounting: ${s.mounting} | Height: ${s.heightDisplay}`,
+                `Load Type: ${s.loadType} | IP Rating: ${s.ipRating}`,
+                `Sensing Tech: ${s.sensingTech} | Angle: ${s.detectionAngle}°`,
+                `Detection Area: ${s.detectionAreaDisplay}`,
+                `Load Rating: ${s.loadOnOutput}`,
+                `Time Delay: ${s.timeDelay} | Lux: ${s.luxThreshold}`,
+                `Wiring: ${s.wiringTerminals}`,
+                `Applications: ${s.applications.join(", ")}`
+            ].join("\n");
+
+            const tempArea = document.createElement("textarea");
+            tempArea.value = text;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempArea);
+
+            const btn = document.getElementById("copySpecBtn");
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = `<i class="fa-solid fa-check text-emerald-600 mr-1"></i> Copied!`;
+            setTimeout(() => { btn.innerHTML = originalHTML; }, 1800);
+        }
+
+        /**
+- Side-by-Side Comparison Logic (Up to 3 sensors)
+         */
+        function toggleCompare(catNo) {
+            const idx = state.compareList.indexOf(catNo);
+            if (idx > -1) {
+                state.compareList.splice(idx, 1);
+            } else {
+                if (state.compareList.length >= 3) {
+                    state.compareList.shift(); // Keep latest 3
+                }
+                state.compareList.push(catNo);
+            }
+            updateCompareBar();
+            render();
+        }
+
+        function clearComparison() {
+            state.compareList = [];
+            updateCompareBar();
+            render();
+        }
+
+        function updateCompareBar() {
+            if (state.compareList.length === 0) {
+                els.compareBar.classList.add("hidden");
+                return;
+            }
+            els.compareBar.classList.remove("hidden");
+            els.compareCount.textContent = state.compareList.length;
+            els.compareChips.innerHTML = state.compareList.map(code => `
+                <span class="font-mono text-xs bg-slate-800 border border-slate-600 px-2 py-0.5 rounded flex items-center gap-1.5">
+                    ${code}
+                    <button onclick="toggleCompare('${code}')" class="text-slate-400 hover:text-white cursor-pointer">&times;</button>
+                </span>
+            `).join("");
+        }
+
+        function openCompareModal() {
+            if (state.compareList.length === 0) return;
+            const selectedSensors = state.compareList.map(code => SENSORS_DATA.find(s => s.catNo === code));
+
+            const fields = [
+                { label: "Model Name", get: s => `<strong class="text-slate-900">${s.name}</strong>` },
+                { label: "MRP", get: s => `<span class="font-mono font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">${formatINR(s.mrp)}</span>` },
+                { label: `Net Value (${state.discountPercent}% Off)`, get: s => `<span class="font-mono font-extrabold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">${formatINR(getNetPrice(s.mrp))}</span>` },
+                { label: "Official Datasheet", get: s => `<a href="${s.datasheetUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-legrand-red hover:bg-red-700 text-white text-xs font-bold transition"><i class="fa-solid fa-file-pdf"></i> Open PDF</a>` },
+                { label: "Mounting", get: s => s.mounting },
+                { label: "Load Type", get: s => `<span class="font-bold text-emerald-700">${s.loadType}</span>` },
+                { label: "IP Rating", get: s => `<span class="font-mono font-bold">${s.ipRating}</span>` },
+                { label: "Sensing Tech", get: s => s.sensingTech },
+                { label: "Install Height", get: s => s.heightDisplay },
+                { label: "Detection Angle", get: s => `${s.detectionAngle}°` },
+                { label: "Detection Area", get: s => s.detectionAreaDisplay },
+                { label: "Load Capacity", get: s => s.loadOnOutput },
+                { label: "Configuration", get: s => s.configOption },
+                { label: "Time Delay", get: s => s.timeDelay },
+                { label: "Lux Threshold", get: s => s.luxThreshold },
+                { label: "Zero Crossing", get: s => s.zeroCrossing },
+                { label: "Applications", get: s => s.applications.join(", ") }
+            ];
+
+            let html = `
+                <thead>
+                    <tr class="bg-slate-100 border-b border-slate-200">
+                        <th class="p-3 font-bold text-slate-700 w-36 sm:w-44 sticky left-0 z-10 bg-slate-100 border-r border-slate-200">Parameter</th>
+                        ${selectedSensors.map(s => `
+                            <th class="p-3 font-mono font-extrabold text-slate-900 bg-slate-50 border-l border-slate-200 min-w-[200px]">
+                                Cat. No. ${s.catNo}
+                            </th>
+                        `).join("")}
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+            `;
+
+            fields.forEach(f => {
+                html += `
+                    <tr>
+                        <td class="p-3 font-semibold text-slate-700 bg-slate-50 sticky left-0 z-10 border-r border-slate-200">${f.label}</td>
+                        ${selectedSensors.map(s => `<td class="p-3 text-slate-800 border-l border-slate-200 align-top">${f.get(s)}</td>`).join("")}
+                    </tr>
+                `;
+            });
+
+            html += `</tbody>`;
+            document.getElementById("compareTable").innerHTML = html;
+            document.getElementById("compareModal").classList.remove("hidden");
+        }
+
+        function closeCompareModal() {
+            document.getElementById("compareModal").classList.add("hidden");
+        }
+
+        function openRemoteModal() {
+            document.getElementById("remoteModal").classList.remove("hidden");
+        }
+
+        function closeRemoteModal() {
+            document.getElementById("remoteModal").classList.add("hidden");
+        }
+
+        /**
+- Export Filtered Sensors to CSV (Excel Compatible)
+         */
+        function exportFilteredCSV() {
+            const filtered = getFilteredSensors();
+            const headers = [
+                "Cat. No.",
+                "MRP (INR)",
+                "Discount (%)",
+                "Net Value (INR)",
+                "Product / Sensor Type",
+                "Mounting",
+                "Load Type",
+                "IP Rating",
+                "Nominal Height (m)",
+                "Height Range",
+                "Detection Area",
+                "Detection Angle (deg)",
+                "Sensing Technique",
+                "Load Capacity",
+                "Time Delay",
+                "Lux Range",
+                "Zero Crossing",
+                "Applications",
+                "Official Datasheet PDF URL"
+            ];
+
+            const rows = filtered.map(s => {
+                const netVal = Number(getNetPrice(s.mrp).toFixed(2));
+                return [
+                    `"${s.catNo}"`,
+                    s.mrp,
+                    state.discountPercent,
+                    netVal,
+                    `"${s.name.replace(/"/g, '""')}"`,
+                    `"${s.mounting}"`,
+                    `"${s.loadType}"`,
+                    `"${s.ipRating}"`,
+                    s.heightNominal,
+                    `"${s.heightDisplay}"`,
+                    `"${s.detectionAreaDisplay.replace(/"/g, '""')}"`,
+                    s.detectionAngle,
+                    `"${s.sensingTech}"`,
+                    `"${s.loadOnOutput.replace(/"/g, '""')}"`,
+                    `"${s.timeDelay}"`,
+                    `"${s.luxThreshold}"`,
+                    `"${s.zeroCrossing}"`,
+                    `"${s.applications.join("; ")}"`,
+                    `"${s.datasheetUrl}"`
+                ].join(",");
+            });
+
+            const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows].join("\n");
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `Legrand_LMS_Sensor_Selection_${new Date().toISOString().slice(0,10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Start application
+        window.addEventListener("DOMContentLoaded", init);
+    </script>
+</body>
+</html>
