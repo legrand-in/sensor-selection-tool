@@ -256,7 +256,7 @@
                         </label>
                         <select id="applicationSelect"
                             class="w-full min-h-[44px] px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
-                            <option value="ALL">All Applications (29 Sensors)</option>
+                            <option value="ALL">All Applications (26 Sensors)</option>
                             <optgroup label="Small, Medium & Large Spaces">
                                 <option value="Meeting Room">Meeting Room</option>
                                 <option value="Closed Cabin">Closed Cabin</option>
@@ -283,7 +283,7 @@
                         </select>
                     </div>
 
-                    <!-- 3. Mounting Type -->
+                    <!-- 3. Mounting Type (Strictly 3 options + All) -->
                     <div>
                         <label for="mountingSelect" class="block text-xs font-semibold text-slate-700 mb-1.5">
                             Mounting Type
@@ -291,10 +291,8 @@
                         <select id="mountingSelect"
                             class="w-full min-h-[44px] px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
                             <option value="ALL">All Mounting Options</option>
-                            <option value="Recessed">Recessed (Ceiling)</option>
-                            <option value="Surface">Surface (All Surface)</option>
-                            <option value="Surface (Ceiling)">Surface (Ceiling)</option>
-                            <option value="Surface (Wall)">Surface (Wall)</option>
+                            <option value="Recessed">Recessed</option>
+                            <option value="Surface">Surface</option>
                             <option value="Batten Mounted">Batten Mounted</option>
                         </select>
                     </div>
@@ -354,7 +352,7 @@
                         </div>
                     </div>
 
-                    <!-- 8. Target Installation Height (1.5m to 10m) -->
+                    <!-- 8. Target Installation Height (Only 1.5m, 6m, 10m markers; no 3.5m overlap) -->
                     <div class="pt-1">
                         <div class="flex items-center justify-between mb-2">
                             <label for="heightRange" class="text-xs font-semibold text-slate-700">
@@ -367,8 +365,7 @@
                         <input type="range" id="heightRange" min="1.5" max="10.0" step="0.5" value="1.5"
                             class="w-full h-2 bg-slate-200 rounded-lg appearance-none accent-emerald-600 cursor-pointer">
                         <div class="relative h-4 text-[10px] text-slate-400 font-mono mt-1.5 select-none">
-                            <span class="absolute left-0">Any (1.5m)</span>
-                            <span class="absolute -translate-x-1/2" style="left: 23.5%;">3.5m</span>
+                            <span class="absolute left-0">1.5m (Any)</span>
                             <span class="absolute -translate-x-1/2" style="left: 52.9%;">6.0m</span>
                             <span class="absolute right-0">10.0m</span>
                         </div>
@@ -398,7 +395,7 @@
                 <!-- Mobile Drawer Apply Button -->
                 <div class="lg:hidden p-4 border-t border-slate-200 bg-slate-50 shrink-0">
                     <button onclick="closeMobileFilterDrawer()" class="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition cursor-pointer">
-                        Show Matching Sensors (<span id="drawerResultCount">29</span>)
+                        Show Matching Sensors (<span id="drawerResultCount">26</span>)
                     </button>
                 </div>
             </aside>
@@ -409,7 +406,7 @@
                 <!-- Results Toolbar & Active Status -->
                 <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200 shadow-xs">
                     <div class="flex items-center gap-2.5 flex-wrap">
-                        <span id="resultsCount" class="text-sm font-bold text-slate-900">Showing 29 of 29 Sensors</span>
+                        <span id="resultsCount" class="text-sm font-bold text-slate-900">Showing 26 of 26 Sensors</span>
                         <span id="activeFilterIndicator" class="hidden text-xs font-medium px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800">
                             Filtered
                         </span>
@@ -513,7 +510,7 @@
                     </div>
                     <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
                         <div class="text-[11px] font-semibold text-slate-500 uppercase">Mounting</div>
-                        <div id="dsQuickMount" class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">Recessed (Ceiling)</div>
+                        <div id="dsQuickMount" class="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">Recessed</div>
                     </div>
                     <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
                         <div class="text-[11px] font-semibold text-slate-500 uppercase">Load Type</div>
@@ -658,8 +655,8 @@
     <!-- Embedded Dataset & Application Logic -->
     <script>
         /**
-         * Complete, verified dataset of all 29 Legrand LMS Sensors
-         * MRPs & Datasheets synced from Datasheet sensors.xlsx & Legrand LMS Brochure
+         * Complete, verified dataset of all 26 Legrand LMS Sensors
+         * (048916, 048917, and 048955 removed per user specification)
          */
         const REMOTE_CONFIG = {
             catNo: "048475",
@@ -673,7 +670,7 @@
                 mrp: 2828,
                 name: "PIR 360° Motion Sensor – Auto ON/OFF",
                 category: "Small, Large & Medium Space",
-                mounting: "Surface (Ceiling)",
+                mounting: "Surface",
                 mountingCategory: "Surface",
                 loadType: "ON/OFF",
                 ipRating: "IP20",
@@ -708,7 +705,7 @@
                 mrp: 2538,
                 name: "PIR 360° Motion Sensor",
                 category: "Small, Large & Medium Space",
-                mounting: "Recessed (Ceiling)",
+                mounting: "Recessed",
                 mountingCategory: "Recessed",
                 loadType: "ON/OFF",
                 ipRating: "IP20",
@@ -743,7 +740,7 @@
                 mrp: 4238,
                 name: "Microwave PIR 360° Motion Sensor",
                 category: "Small, Large & Medium Space",
-                mounting: "Recessed (Ceiling)",
+                mounting: "Recessed",
                 mountingCategory: "Recessed",
                 loadType: "ON/OFF",
                 ipRating: "IP20",
@@ -778,7 +775,7 @@
                 mrp: 16472,
                 name: "Stand-Alone PIR 360° Double-Output Presence Sensor",
                 category: "Working Area (Open Workstation / Small Open Room)",
-                mounting: "Recessed (Ceiling)",
+                mounting: "Recessed",
                 mountingCategory: "Recessed",
                 loadType: "ON/OFF",
                 ipRating: "IP20",
@@ -813,7 +810,7 @@
                 mrp: 14178,
                 name: "Dual Tech Detector Switch",
                 category: "Small, Large & Medium Space",
-                mounting: "Recessed (Ceiling)",
+                mounting: "Recessed",
                 mountingCategory: "Recessed",
                 loadType: "ON/OFF",
                 ipRating: "IP20",
@@ -848,7 +845,7 @@
                 mrp: 14500,
                 name: "Stand-Alone PIR 360° Passage Area Motion Sensor",
                 category: "Passage Area (Hall / Lobby / Stairways / Hallways)",
-                mounting: "Recessed (Ceiling)",
+                mounting: "Recessed",
                 mountingCategory: "Recessed",
                 loadType: "ON/OFF",
                 ipRating: "IP20",
@@ -883,7 +880,7 @@
                 mrp: 16190,
                 name: "Stand-Alone PIR 360° Long Corridor Motion Sensor",
                 category: "Passage Area (Hallway / Long Corridor)",
-                mounting: "Recessed (Ceiling)",
+                mounting: "Recessed",
                 mountingCategory: "Recessed",
                 loadType: "ON/OFF",
                 ipRating: "IP20",
@@ -918,7 +915,7 @@
                 mrp: 6612,
                 name: "Stand-Alone ECO1 PIR 360° Ceiling Motion Sensor (IP41)",
                 category: "Working Area (Restrooms / Powder Room / Small Room)",
-                mounting: "Recessed (Ceiling)",
+                mounting: "Recessed",
                 mountingCategory: "Recessed",
                 loadType: "ON/OFF",
                 ipRating: "IP41",
@@ -953,7 +950,7 @@
                 mrp: 5370,
                 name: "GREEN-I GI-SRW Standard Recessed ON/OFF Presence Sensor",
                 category: "Small, Large & Medium Space",
-                mounting: "Recessed (Ceiling)",
+                mounting: "Recessed",
                 mountingCategory: "Recessed",
                 loadType: "ON/OFF",
                 ipRating: "IP41",
@@ -988,7 +985,7 @@
                 mrp: 7290,
                 name: "GREEN-I GI-SRW-D Standard Recessed DALI Sensor",
                 category: "Small, Large, Medium & Outdoor/Semi-Outdoor",
-                mounting: "Recessed (Ceiling)",
+                mounting: "Recessed",
                 mountingCategory: "Recessed",
                 loadType: "DALI",
                 ipRating: "IP41",
@@ -1023,7 +1020,7 @@
                 mrp: 5412,
                 name: "GREEN-I GI-SSW Standard Surface ON/OFF Presence Sensor",
                 category: "Small, Large & Medium Space",
-                mounting: "Surface (Ceiling)",
+                mounting: "Surface",
                 mountingCategory: "Surface",
                 loadType: "ON/OFF",
                 ipRating: "IP40",
@@ -1058,7 +1055,7 @@
                 mrp: 7858,
                 name: "GREEN-I GI-ISW Wall IP55 ON/OFF Lighting Control Sensor",
                 category: "Small, Medium, Large & Outdoor/Semi-Outdoor",
-                mounting: "Surface (Wall)",
+                mounting: "Surface",
                 mountingCategory: "Surface",
                 loadType: "ON/OFF",
                 ipRating: "IP55",
@@ -1093,7 +1090,7 @@
                 mrp: 7606,
                 name: "GREEN-I GI-IMW IP55 ON/OFF Lighting Control Sensor",
                 category: "Outdoor / Semi-Outdoor",
-                mounting: "Surface (Ceiling)",
+                mounting: "Surface",
                 mountingCategory: "Surface",
                 loadType: "ON/OFF",
                 ipRating: "IP55",
@@ -1128,7 +1125,7 @@
                 mrp: 7126,
                 name: "GREEN-I GI-MRW Mini Recessed ON/OFF Lighting Control Sensor",
                 category: "Small, Large & Medium Space",
-                mounting: "Recessed (Ceiling)",
+                mounting: "Recessed",
                 mountingCategory: "Recessed",
                 loadType: "ON/OFF",
                 ipRating: "IP20",
@@ -1163,7 +1160,7 @@
                 mrp: 8762,
                 name: "GREEN-I GI-MRW-D Mini Recessed DALI Lighting Control Sensor",
                 category: "Small, Large & Medium Space",
-                mounting: "Recessed (Ceiling)",
+                mounting: "Recessed",
                 mountingCategory: "Recessed",
                 loadType: "DALI",
                 ipRating: "IP20",
@@ -1198,7 +1195,7 @@
                 mrp: 7860,
                 name: "GREEN-I GI-CRW Corridor Recessed ON/OFF Lighting Control Sensor",
                 category: "Large & Medium Space (Corridors)",
-                mounting: "Recessed (Ceiling)",
+                mounting: "Recessed",
                 mountingCategory: "Recessed",
                 loadType: "ON/OFF",
                 ipRating: "IP41",
@@ -1233,7 +1230,7 @@
                 mrp: 7882,
                 name: "GREEN-I GI-CSW Corridor Surface ON/OFF Lighting Control Sensor",
                 category: "Large & Medium Space (Corridors)",
-                mounting: "Surface (Ceiling)",
+                mounting: "Surface",
                 mountingCategory: "Surface",
                 loadType: "ON/OFF",
                 ipRating: "IP40",
@@ -1303,7 +1300,7 @@
                 mrp: 9852,
                 name: "GREEN-I GI-HRW Highbay Recessed ON/OFF Lighting Control Sensor",
                 category: "High Ceiling Areas",
-                mounting: "Recessed (Ceiling)",
+                mounting: "Recessed",
                 mountingCategory: "Recessed",
                 loadType: "ON/OFF",
                 ipRating: "IP41",
@@ -1338,7 +1335,7 @@
                 mrp: 10210,
                 name: "GREEN-I GI-HRW Highbay Surface ON/OFF Lighting Control Sensor",
                 category: "High Ceiling Areas",
-                mounting: "Surface (Ceiling)",
+                mounting: "Surface",
                 mountingCategory: "Surface",
                 loadType: "ON/OFF",
                 ipRating: "IP55",
@@ -1369,81 +1366,11 @@
                 datasheetUrl: "https://assets.legrand.com/pim/NP-FT-GT/000000681_EN-02.pdf"
             },
             {
-                catNo: "048916",
-                mrp: "xyz",
-                name: "Stand-Alone Dual Tech 180° Double-Output Wall Presence Sensor",
-                category: "Working Area (Open Space / Classroom / Meeting Room / Closed Cabin)",
-                mounting: "Surface (Wall)",
-                mountingCategory: "Surface",
-                loadType: "ON/OFF",
-                ipRating: "IP20",
-                ipNumeric: 20,
-                heightMin: 2.0,
-                heightMax: 3.0,
-                heightNominal: 2.5,
-                heightDisplay: "Standard 2.5 m (Indoor wall mounting)",
-                detectionAngle: 180,
-                detectionShape: "Rectangular",
-                coverageDiameterM: 6,
-                coverageLengthM: 15,
-                coverageAreaSqM: 90,
-                detectionAreaDisplay: "180° wall detection; Radial 4 × 5 m, Tangential 6 × 15 m at 2.5 m height",
-                sensingTech: "Dual Tech (PIR + Ultrasonic)",
-                applications: ["Meeting Room", "Closed Cabin", "Classroom", "Office", "Commercial Indoor"],
-                controlOptions: "Occupancy, Vacancy, Walk-through, Daylight control",
-                relayOutput: "Double ON/OFF relay output",
-                loadOnOutput: "2000 W – Halogen, 500 VA – LED",
-                configOption: "Two-way configuration via IR Remote",
-                irRemoteCompatible: true,
-                wiringTerminals: "Terminal block (3-wire with neutral)",
-                standbyConsumption: "0.8 W",
-                timeDelay: "5 seconds to 59 minutes 59 seconds",
-                luxThreshold: "5 – 1275 lux adjustable",
-                zeroCrossing: "Yes (zero-crossing relay switching)",
-                datasheetPage: 9,
-                datasheetUrl: "https://www.legrand.com/ecatalogue/en/catalog/products/048916"
-            },
-            {
-                catNo: "048917",
-                mrp: "xyz",
-                name: "Stand-Alone PIR 180° Double-Output IP42 Wall Motion Sensor",
-                category: "Passage Area (Hall / Lobby / Stairways / Hallways)",
-                mounting: "Surface (Wall)",
-                mountingCategory: "Surface",
-                loadType: "ON/OFF",
-                ipRating: "IP42",
-                ipNumeric: 42,
-                heightMin: 2.0,
-                heightMax: 3.0,
-                heightNominal: 2.5,
-                heightDisplay: "Standard 2.5 m (Indoor wall mounting)",
-                detectionAngle: 180,
-                detectionShape: "Rectangular",
-                coverageDiameterM: 6,
-                coverageLengthM: 12,
-                coverageAreaSqM: 72,
-                detectionAreaDisplay: "180° wall detection; Radial 4 × 7 m, Tangential 6 × 12 m at 2.5 m height",
-                sensingTech: "PIR",
-                applications: ["Staircase", "Corridor", "Passage Ways", "Commercial Indoor"],
-                controlOptions: "Occupancy, Vacancy, Walk-through, Daylight control",
-                relayOutput: "Double ON/OFF relay output",
-                loadOnOutput: "2000 W – Halogen, 500 VA – LED",
-                configOption: "Two-way configuration via IR Remote",
-                irRemoteCompatible: true,
-                wiringTerminals: "Terminal block (3-wire with neutral)",
-                standbyConsumption: "0.4 W",
-                timeDelay: "5 seconds to 59 minutes 59 seconds",
-                luxThreshold: "5 – 1275 lux adjustable",
-                zeroCrossing: "Yes (zero-crossing relay switching)",
-                datasheetPage: 12,
-                datasheetUrl: "https://www.legrand.com/ecatalogue/en/catalog/products/048917"
-            },
-            {
                 catNo: "048932",
                 mrp: 26916,
                 name: "Stand-Alone PIR 360° High-Ceiling IP55 Motion Sensor",
                 category: "High Ceiling Areas",
-                mounting: "Surface (Ceiling)",
+                mounting: "Surface",
                 mountingCategory: "Surface",
                 loadType: "ON/OFF",
                 ipRating: "IP55",
@@ -1478,7 +1405,7 @@
                 mrp: 32336,
                 name: "Stand-Alone PIR 360°/270° Outdoor & Humid Area IP55 Motion Sensor",
                 category: "Outside & Humid Area (Parking Space)",
-                mounting: "Surface (Wall)",
+                mounting: "Surface",
                 mountingCategory: "Surface",
                 loadType: "ON/OFF",
                 ipRating: "IP55",
@@ -1513,7 +1440,7 @@
                 mrp: 8180,
                 name: "Mosaic ECO1 PIR 140° IP42 Surface Wall Motion Sensor",
                 category: "Passage Area (Passageways without Natural Light)",
-                mounting: "Surface (Wall)",
+                mounting: "Surface",
                 mountingCategory: "Surface",
                 loadType: "ON/OFF",
                 ipRating: "IP42",
@@ -1548,7 +1475,7 @@
                 mrp: 21852,
                 name: "Compact PIR 360° Ceiling DALI Dimming Presence Sensor",
                 category: "Working Area (Open Workstation / Small Open Rooms)",
-                mounting: "Recessed (Ceiling)",
+                mounting: "Recessed",
                 mountingCategory: "Recessed",
                 loadType: "DALI",
                 ipRating: "IP40",
@@ -1583,7 +1510,7 @@
                 mrp: 18820,
                 name: "Compact PIR 360° Ceiling ON/OFF Presence Sensor",
                 category: "Working Area (Open Workstation / Small Open Rooms)",
-                mounting: "Recessed (Ceiling)",
+                mounting: "Recessed",
                 mountingCategory: "Recessed",
                 loadType: "ON/OFF",
                 ipRating: "IP40",
@@ -1614,46 +1541,11 @@
                 datasheetUrl: "https://assets.legrand.com/pim/NP-FT-GT/S000105121EN-3.pdf"
             },
             {
-                catNo: "048955",
-                mrp: "xyz",
-                name: "Tilt-Head Microwave 360° Corridor DALI/Dimming Presence Sensor",
-                category: "Passage Area (Hallway / Long Corridor)",
-                mounting: "Recessed (Ceiling)",
-                mountingCategory: "Recessed",
-                loadType: "DALI",
-                ipRating: "IP40",
-                ipNumeric: 40,
-                heightMin: 2.2,
-                heightMax: 4.0,
-                heightNominal: 2.6,
-                heightDisplay: "Standard 2.6 m (Ceiling mounting with tiltable head)",
-                detectionAngle: 360,
-                detectionShape: "Rectangular",
-                coverageDiameterM: 6,
-                coverageLengthM: 23,
-                coverageAreaSqM: 138,
-                detectionAreaDisplay: "0° head: 6 × 17 m, 40° head: 6 × 19 m, 80° head: 6 × 23 m at 2.6 m height",
-                sensingTech: "Microwave (MW)",
-                applications: ["Corridor", "Passage Ways", "Commercial Indoor"],
-                controlOptions: "Occupancy, Vacancy, Walk-through, Daylight control, DALI Dimming",
-                relayOutput: "Single ON/OFF relay + DALI dimming output",
-                loadOnOutput: "460 VA – LED / Halogen + DALI ballasts",
-                configOption: "Two-way configuration via IR Remote",
-                irRemoteCompatible: true,
-                wiringTerminals: "Terminal block connection",
-                standbyConsumption: "0.9 W",
-                timeDelay: "0 to 99 minutes",
-                luxThreshold: "0 – 1000 lux adjustable",
-                zeroCrossing: "Yes (zero-crossing switching)",
-                datasheetPage: 14,
-                datasheetUrl: "https://assets.legrand.com/pim/NP-FT-GT/S000105459EN_3.pdf"
-            },
-            {
                 catNo: "048959",
                 mrp: 30168,
                 name: "High-Ceiling ECO2 PIR 360° IP40/IP65 Ceiling Motion Sensor",
                 category: "High Ceiling Areas (Cold Storage / Warehouse / Industrial)",
-                mounting: "Surface (Ceiling)",
+                mounting: "Surface",
                 mountingCategory: "Surface",
                 loadType: "ON/OFF",
                 ipRating: "IP65",
@@ -1739,7 +1631,7 @@
         };
 
         /**
-         * Currency & Net Value Helpers (supports numeric MRPs and "xyz" placeholder)
+         * Currency & Net Value Helpers
          */
         function isNumericMrp(mrp) {
             return typeof mrp === "number" && !isNaN(mrp);
@@ -1918,7 +1810,7 @@
                 });
             });
 
-            // Target Height Range: 1.5 m to 10.0 m
+            // Target Height Range: 1.5 m to 10.0 m (Markers at 1.5m, 6.0m, 10.0m)
             els.heightRange.addEventListener("input", (e) => {
                 const val = parseFloat(e.target.value);
                 if (val <= 1.5) {
@@ -2013,7 +1905,7 @@
                     return false;
                 }
 
-                // 3. Mounting Type
+                // 3. Mounting Type (Recessed, Surface, Batten Mounted)
                 if (state.mounting !== "ALL") {
                     const matchesCategory = sensor.mountingCategory.toLowerCase() === state.mounting.toLowerCase();
                     const matchesExact = sensor.mounting.toLowerCase() === state.mounting.toLowerCase();
