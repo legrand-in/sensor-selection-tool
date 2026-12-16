@@ -132,13 +132,17 @@
                         LMS Sensor Selection Tool
                     </h1>
                     <p class="text-[11px] sm:text-xs font-medium text-slate-300 truncate mt-0.5">
-                        Designed and Developed by Home Systems Team (West Region)
+                        Designed and Developed by Ahmedabad Team
                     </p>
                 </div>
             </div>
 
             <!-- Right Action Buttons (Touch-Friendly >= 44px height) -->
             <div class="flex items-center gap-2 ml-auto">
+                <button id="lpModeHeaderBtn" onclick="handleLpButtonClick()" class="inline-flex items-center justify-center gap-2 min-h-[44px] px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-semibold border border-slate-700 transition cursor-pointer" title="Unlock Project LP Pricing">
+                    <i id="lpModeHeaderIcon" class="fa-solid fa-lock"></i>
+                    <span id="lpModeHeaderText" class="hidden sm:inline">Project LP</span>
+                </button>
                 <button onclick="openRemoteModal()" class="hidden xl:inline-flex items-center justify-center gap-2 min-h-[44px] px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition cursor-pointer">
                     <i class="fa-solid fa-tv text-legrand-lime"></i>
                     <span>IR Remote (048475)</span>
@@ -164,9 +168,13 @@
                 <span>Filter & Discount</span>
                 <span id="mobileFilterCountBadge" class="hidden ml-1 px-2 py-0.5 text-[11px] font-mono font-extrabold rounded-full bg-legrand-red text-white">0</span>
             </button>
-            <button onclick="openRemoteModal()" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold border border-slate-200 transition cursor-pointer" title="IR Remote 048475">
+            <button id="mobileLpModeBtn" onclick="handleLpButtonClick()" class="min-h-[44px] px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold border border-amber-200 transition cursor-pointer" title="Project LP Mode">
+                <i id="mobileLpModeIcon" class="fa-solid fa-lock mr-1"></i>
+                <span id="mobileLpModeText">LP</span>
+            </button>
+            <button onclick="openRemoteModal()" class="min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold border border-slate-200 transition cursor-pointer" title="IR Remote 048475">
                 <i class="fa-solid fa-tv text-emerald-700 mr-1"></i>
-                <span>IR Remote</span>
+                <span>Remote</span>
             </button>
         </div>
     </div>
@@ -200,12 +208,26 @@
 
                 <!-- Scrollable Filter Controls -->
                 <div class="p-5 space-y-4 overflow-y-auto flex-1">
+                    <!-- Pricing Mode Indicator & Unlock Trigger -->
+                    <div id="pricingModeBanner" class="bg-slate-100 border border-slate-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span id="pricingModeDot" class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></span>
+                            <div class="min-w-0">
+                                <div id="pricingModeTitle" class="text-[11px] font-bold text-slate-800 truncate">Retail Mode (MRP Base)</div>
+                                <div id="pricingModeSub" class="text-[10px] text-slate-500 truncate">Discount applies on MRP</div>
+                            </div>
+                        </div>
+                        <button id="sidebarLpToggleBtn" onclick="handleLpButtonClick()" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-[11px] font-bold shadow-2xs transition cursor-pointer">
+                            <i class="fa-solid fa-lock text-amber-600 mr-1"></i>LP Mode
+                        </button>
+                    </div>
+
                     <!-- 0. Discount Percentage Input Blank -->
                     <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-3">
                         <div class="flex items-center justify-between mb-1.5">
                             <label for="discountInput" class="text-xs font-bold text-amber-950 flex items-center gap-1.5">
                                 <i class="fa-solid fa-percent text-amber-600"></i>
-                                <span>Discount Percentage</span>
+                                <span id="discountInputLabel">Discount on MRP (%)</span>
                             </label>
                             <span id="discountStatusBadge" class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-white text-slate-500 border border-amber-200">
                                 0% Off
@@ -218,9 +240,9 @@
                         </div>
                     </div>
 
-                    <!-- 0B. MRP Range Filter -->
+                    <!-- 0B. Price Range Filter (MRP or LP based on mode) -->
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+                        <label id="priceRangeLabel" class="block text-xs font-semibold text-slate-700 mb-1.5">
                             MRP Range (₹)
                         </label>
                         <div class="grid grid-cols-2 gap-2">
@@ -352,7 +374,39 @@
                         </div>
                     </div>
 
-                    <!-- 8. Target Installation Height (Only 1.5m, 6m, 10m markers; no 3.5m overlap) -->
+                    <!-- 8. Adjustable Time Delay (Whole Minutes) -->
+                    <div>
+                        <label for="timeDelaySelect" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                            Adjustable Time Delay (Max)
+                        </label>
+                        <select id="timeDelaySelect"
+                            class="w-full min-h-[44px] px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                            <option value="ALL">All Time Delays</option>
+                            <option value="10">10 Minutes Max</option>
+                            <option value="12">12 Minutes Max</option>
+                            <option value="15">15 Minutes Max</option>
+                            <option value="30">30 Minutes Max</option>
+                            <option value="45">45 Minutes Max</option>
+                            <option value="60">60 Minutes Max</option>
+                            <option value="100">100 Minutes Max</option>
+                        </select>
+                    </div>
+
+                    <!-- 9. Degree of Detection Angle -->
+                    <div>
+                        <label for="angleSelect" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                            Detection Angle (Degrees)
+                        </label>
+                        <select id="angleSelect"
+                            class="w-full min-h-[44px] px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                            <option value="ALL">All Detection Angles</option>
+                            <option value="360">360° (Full Circular / Omnidirectional)</option>
+                            <option value="270">360° / 270° (Selectable Wide Outdoor)</option>
+                            <option value="140">140° (Wide Wall Coverage)</option>
+                        </select>
+                    </div>
+
+                    <!-- 10. Target Installation Height (Only 1.5m, 6m, 10m markers; no 3.5m overlap) -->
                     <div class="pt-1">
                         <div class="flex items-center justify-between mb-2">
                             <label for="heightRange" class="text-xs font-semibold text-slate-700">
@@ -419,8 +473,8 @@
                         <label for="sortSelect" class="text-xs font-medium text-slate-500 shrink-0">Sort by:</label>
                         <select id="sortSelect" class="flex-1 sm:flex-initial min-h-[40px] text-xs font-semibold bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                             <option value="cat_asc">Catalogue No. (Default)</option>
-                            <option value="mrp_asc">MRP (Low → High)</option>
-                            <option value="mrp_desc">MRP (High → Low)</option>
+                            <option id="sortPriceAscOpt" value="mrp_asc">MRP (Low → High)</option>
+                            <option id="sortPriceDescOpt" value="mrp_desc">MRP (High → Low)</option>
                             <option value="height_desc">Installation Height (High → Low)</option>
                             <option value="coverage_desc">Coverage Area (Large → Small)</option>
                             <option value="ip_desc">IP Rating (High → Low)</option>
@@ -501,7 +555,7 @@
                 <!-- Top Quick Summary Highlights -->
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
                     <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-3">
-                        <div class="text-[11px] font-semibold text-amber-800 uppercase">MRP</div>
+                        <div id="dsQuickBaseLabel" class="text-[11px] font-semibold text-amber-800 uppercase">MRP</div>
                         <div id="dsQuickMrp" class="font-mono text-xs sm:text-sm font-extrabold text-amber-950 mt-0.5">₹5,370</div>
                     </div>
                     <div class="bg-emerald-50/90 border border-emerald-200 rounded-xl p-3">
@@ -616,8 +670,12 @@
                 <!-- Pricing Banner for Remote 048475 -->
                 <div class="flex items-center justify-between gap-3 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
                     <div>
-                        <span class="text-[10px] uppercase font-bold text-amber-800 block">Remote MRP</span>
+                        <span id="remoteBaseLabel" class="text-[10px] uppercase font-bold text-amber-800 block">Remote MRP</span>
                         <span id="remoteMrpDisplay" class="font-mono text-base font-extrabold text-amber-950">₹4,336</span>
+                    </div>
+                    <div id="remoteLpMiddleBox" class="hidden text-center">
+                        <span class="text-[10px] uppercase font-bold text-indigo-800 block">List Price (LP)</span>
+                        <span id="remoteLpDisplay" class="font-mono text-base font-extrabold text-indigo-950">₹3,334</span>
                     </div>
                     <div class="text-right">
                         <span id="remoteNetLabel" class="text-[10px] uppercase font-bold text-emerald-800 block">Net Value</span>
@@ -652,14 +710,60 @@
         </div>
     </div>
 
+    <!-- MODAL 4: Project LP Password Unlock Modal -->
+    <div id="lpPasswordModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full overflow-hidden">
+            <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center">
+                        <i class="fa-solid fa-key"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold">Unlock Project List Price (LP)</h3>
+                        <p class="text-[11px] text-slate-400">Switches discount base from MRP to LP</p>
+                    </div>
+                </div>
+                <button onclick="closeLpPasswordModal()" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition cursor-pointer" aria-label="Close">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="submitLpPassword(event)" class="p-5 space-y-4">
+                <div>
+                    <label for="lpPasswordInput" class="block text-xs font-bold text-slate-700 mb-1.5">
+                        Enter Team Access Password
+                    </label>
+                    <input type="password" id="lpPasswordInput" autocomplete="off" placeholder="Enter password..."
+                        class="w-full min-h-[44px] px-3.5 py-2 font-mono text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                    <p id="lpPasswordError" class="hidden text-xs font-semibold text-legrand-red mt-1.5">
+                        <i class="fa-solid fa-circle-exclamation mr-1"></i>Incorrect password. Please try again.
+                    </p>
+                </div>
+                <div class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-3 text-[11px] text-indigo-950 leading-relaxed">
+                    <strong>Note:</strong> In <strong>Project LP Mode</strong>, both LP and MRP are visible and discounts are calculated on <strong>LP</strong>. Locking LP returns the tool to <strong>Retail Mode</strong> (discounts calculated on MRP).
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeLpPasswordModal()" class="min-h-[42px] px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer">
+                        Cancel
+                    </button>
+                    <button type="submit" class="min-h-[42px] px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+                        <i class="fa-solid fa-unlock mr-1.5"></i>Unlock LP Pricing
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Embedded Dataset & Application Logic -->
     <script>
         /**
          * Complete, verified dataset of all 26 Legrand LMS Sensors
-         * (048916, 048917, and 048955 removed per user specification)
+         * Includes verified August 2026 LP & MRP values
          */
+        const LP_ACCESS_PASSWORD = "hellolegrand";
+
         const REMOTE_CONFIG = {
             catNo: "048475",
+            lp: 3334,
             mrp: 4336,
             manualUrl: "https://assets.legrand.com/pim/NP-FT-GT/LE17018AD.pdf"
         };
@@ -667,6 +771,7 @@
         const SENSORS_DATA = [
             {
                 catNo: "048736",
+                lp: 2174,
                 mrp: 2828,
                 name: "PIR 360° Motion Sensor – Auto ON/OFF",
                 category: "Small, Large & Medium Space",
@@ -680,6 +785,8 @@
                 heightNominal: 3.0,
                 heightDisplay: "Recommended 2.2 – 3 m (max ~3 m)",
                 detectionAngle: 360,
+                detectionAnglesSupported: [360],
+                detectionAngleDisplay: "360°",
                 detectionShape: "Circular",
                 coverageDiameterM: 6,
                 coverageLengthM: 6,
@@ -694,6 +801,7 @@
                 irRemoteCompatible: false,
                 wiringTerminals: "Screw terminals; 2 x 1.5 mm² wiring capacity",
                 standbyConsumption: "N/A",
+                maxDelayMin: 15,
                 timeDelay: "10 seconds to 15 minutes (continuously adjustable)",
                 luxThreshold: "Approx. 3 – 300 lux adjustable",
                 zeroCrossing: "No (standard relay switching)",
@@ -702,6 +810,7 @@
             },
             {
                 catNo: "048737",
+                lp: 1954,
                 mrp: 2538,
                 name: "PIR 360° Motion Sensor",
                 category: "Small, Large & Medium Space",
@@ -715,6 +824,8 @@
                 heightNominal: 3.0,
                 heightDisplay: "Recommended up to 3 m (2.2 – 3 m typical)",
                 detectionAngle: 360,
+                detectionAnglesSupported: [360],
+                detectionAngleDisplay: "360°",
                 detectionShape: "Circular",
                 coverageDiameterM: 6,
                 coverageLengthM: 6,
@@ -729,6 +840,7 @@
                 irRemoteCompatible: false,
                 wiringTerminals: "Screw terminals; 2 x 1.5 mm² wiring",
                 standbyConsumption: "N/A",
+                maxDelayMin: 15,
                 timeDelay: "10 seconds to 15 minutes",
                 luxThreshold: "Approx. 3 – 300 lux adjustable",
                 zeroCrossing: "No (standard relay switching)",
@@ -737,6 +849,7 @@
             },
             {
                 catNo: "048738",
+                lp: 3260,
                 mrp: 4238,
                 name: "Microwave PIR 360° Motion Sensor",
                 category: "Small, Large & Medium Space",
@@ -750,6 +863,8 @@
                 heightNominal: 3.0,
                 heightDisplay: "Recommended 1.5 – 3 m (typical ~3 m)",
                 detectionAngle: 360,
+                detectionAnglesSupported: [360],
+                detectionAngleDisplay: "360°",
                 detectionShape: "Circular",
                 coverageDiameterM: 16,
                 coverageLengthM: 16,
@@ -764,6 +879,7 @@
                 irRemoteCompatible: false,
                 wiringTerminals: "Screw terminals; 2 x 1.5 mm² wiring",
                 standbyConsumption: "N/A",
+                maxDelayMin: 12,
                 timeDelay: "10 seconds to 12 minutes",
                 luxThreshold: "Approx. 3 – 300 lux adjustable",
                 zeroCrossing: "No (standard relay switching)",
@@ -772,6 +888,7 @@
             },
             {
                 catNo: "048804",
+                lp: 12870,
                 mrp: 16472,
                 name: "Stand-Alone PIR 360° Double-Output Presence Sensor",
                 category: "Working Area (Open Workstation / Small Open Room)",
@@ -785,6 +902,8 @@
                 heightNominal: 2.5,
                 heightDisplay: "Standard 2.5 m (Recessed ceiling; surface mount via 048875)",
                 detectionAngle: 360,
+                detectionAnglesSupported: [360],
+                detectionAngleDisplay: "360°",
                 detectionShape: "Circular",
                 coverageDiameterM: 8,
                 coverageLengthM: 8,
@@ -799,7 +918,8 @@
                 irRemoteCompatible: true,
                 wiringTerminals: "Terminal block connection",
                 standbyConsumption: "0.8 W",
-                timeDelay: "5 seconds to 59 minutes 59 seconds",
+                maxDelayMin: 60,
+                timeDelay: "5 seconds to 60 minutes",
                 luxThreshold: "5 – 1275 lux adjustable",
                 zeroCrossing: "Yes (zero-crossing relay switching)",
                 datasheetPage: 6,
@@ -807,6 +927,7 @@
             },
             {
                 catNo: "048806",
+                lp: 11080,
                 mrp: 14178,
                 name: "Dual Tech Detector Switch",
                 category: "Small, Large & Medium Space",
@@ -820,6 +941,8 @@
                 heightNominal: 6.0,
                 heightDisplay: "Typically 2.5 m to 6 m (2.5 m standard)",
                 detectionAngle: 360,
+                detectionAnglesSupported: [360],
+                detectionAngleDisplay: "360°",
                 detectionShape: "Circular",
                 coverageDiameterM: 13,
                 coverageLengthM: 13,
@@ -834,7 +957,8 @@
                 irRemoteCompatible: true,
                 wiringTerminals: "Automatic terminals, 4 terminals; capacity: 2 x 2.5 mm²",
                 standbyConsumption: "0.8 W",
-                timeDelay: "5 sec to 59 min 59 sec (default 15 min)",
+                maxDelayMin: 60,
+                timeDelay: "5 seconds to 60 minutes (default 15 min)",
                 luxThreshold: "Adjustable 5 – 1275 lux (default 500 lux)",
                 zeroCrossing: "No (standard relay switching)",
                 datasheetPage: 8,
@@ -842,6 +966,7 @@
             },
             {
                 catNo: "048807",
+                lp: 11328,
                 mrp: 14500,
                 name: "Stand-Alone PIR 360° Passage Area Motion Sensor",
                 category: "Passage Area (Hall / Lobby / Stairways / Hallways)",
@@ -855,6 +980,8 @@
                 heightNominal: 2.5,
                 heightDisplay: "Standard 2.5 m (Indoor ceiling)",
                 detectionAngle: 360,
+                detectionAnglesSupported: [360],
+                detectionAngleDisplay: "360°",
                 detectionShape: "Circular",
                 coverageDiameterM: 8,
                 coverageLengthM: 8,
@@ -869,7 +996,8 @@
                 irRemoteCompatible: true,
                 wiringTerminals: "Terminal block connection",
                 standbyConsumption: "0.4 W",
-                timeDelay: "5 seconds to 59 minutes 59 seconds",
+                maxDelayMin: 60,
+                timeDelay: "5 seconds to 60 minutes",
                 luxThreshold: "5 – 1275 lux adjustable",
                 zeroCrossing: "Yes (zero-crossing relay switching)",
                 datasheetPage: 11,
@@ -877,6 +1005,7 @@
             },
             {
                 catNo: "048817",
+                lp: 12646,
                 mrp: 16190,
                 name: "Stand-Alone PIR 360° Long Corridor Motion Sensor",
                 category: "Passage Area (Hallway / Long Corridor)",
@@ -890,6 +1019,8 @@
                 heightNominal: 2.5,
                 heightDisplay: "Standard 2.5 m (Indoor ceiling)",
                 detectionAngle: 360,
+                detectionAnglesSupported: [360],
+                detectionAngleDisplay: "360°",
                 detectionShape: "Rectangular",
                 coverageDiameterM: 16,
                 coverageLengthM: 24,
@@ -904,7 +1035,8 @@
                 irRemoteCompatible: true,
                 wiringTerminals: "Terminal block connection",
                 standbyConsumption: "0.4 W",
-                timeDelay: "5 seconds to 59 minutes 59 seconds",
+                maxDelayMin: 60,
+                timeDelay: "5 seconds to 60 minutes",
                 luxThreshold: "5 – 1275 lux adjustable",
                 zeroCrossing: "Yes (zero-crossing relay switching)",
                 datasheetPage: 13,
@@ -912,6 +1044,7 @@
             },
             {
                 catNo: "048899",
+                lp: 5166,
                 mrp: 6612,
                 name: "Stand-Alone ECO1 PIR 360° Ceiling Motion Sensor (IP41)",
                 category: "Working Area (Restrooms / Powder Room / Small Room)",
@@ -925,6 +1058,8 @@
                 heightNominal: 2.5,
                 heightDisplay: "Standard 2.5 m (Indoor ceiling; surface mount with 048875)",
                 detectionAngle: 360,
+                detectionAnglesSupported: [360],
+                detectionAngleDisplay: "360°",
                 detectionShape: "Circular",
                 coverageDiameterM: 8,
                 coverageLengthM: 8,
@@ -939,6 +1074,7 @@
                 irRemoteCompatible: false,
                 wiringTerminals: "Screw terminals (3-wire with neutral)",
                 standbyConsumption: "0.7 W",
+                maxDelayMin: 30,
                 timeDelay: "5 seconds to 30 minutes",
                 luxThreshold: "1 – 1000 lux adjustable",
                 zeroCrossing: "No (standard relay switching)",
@@ -947,6 +1083,7 @@
             },
             {
                 catNo: "048450",
+                lp: 4130,
                 mrp: 5370,
                 name: "GREEN-I GI-SRW Standard Recessed ON/OFF Presence Sensor",
                 category: "Small, Large & Medium Space",
@@ -960,6 +1097,8 @@
                 heightNominal: 2.5,
                 heightDisplay: "~2.5 m (recommended 2.2 – 3 m)",
                 detectionAngle: 360,
+                detectionAnglesSupported: [360],
+                detectionAngleDisplay: "360°",
                 detectionShape: "Circular",
                 coverageDiameterM: 14,
                 coverageLengthM: 14,
@@ -974,7 +1113,8 @@
                 irRemoteCompatible: true,
                 wiringTerminals: "4 terminals; pluggable terminals; 2 x 1.5 mm² or 1 x 2.5 mm²",
                 standbyConsumption: "~0.1 W (no-load consumption)",
-                timeDelay: "10 sec to 30 min (with pulse option)",
+                maxDelayMin: 30,
+                timeDelay: "10 sec to 30 min (up to 60 min via IR remote)",
                 luxThreshold: "Adjustable from 5 to 2000 lux",
                 zeroCrossing: "Yes (relay switches loads at zero crossing)",
                 datasheetPage: 6,
@@ -982,6 +1122,7 @@
             },
             {
                 catNo: "048451",
+                lp: 5608,
                 mrp: 7290,
                 name: "GREEN-I GI-SRW-D Standard Recessed DALI Sensor",
                 category: "Small, Large, Medium & Outdoor/Semi-Outdoor",
@@ -995,6 +1136,8 @@
                 heightNominal: 2.5,
                 heightDisplay: "2.5 m (reference height 2.2 – 3 m)",
                 detectionAngle: 360,
+                detectionAnglesSupported: [360],
+                detectionAngleDisplay: "360°",
                 detectionShape: "Circular",
                 coverageDiameterM: 14,
                 coverageLengthM: 14,
@@ -1009,6 +1152,7 @@
                 irRemoteCompatible: true,
                 wiringTerminals: "3-pin + 2-pin pluggable terminal; capacity: 2 x 1.5 mm² or 1 x 2.5 mm²; stripping length 7 mm",
                 standbyConsumption: "0.17 W",
+                maxDelayMin: 45,
                 timeDelay: "Adjustable from 10 seconds to 45 minutes",
                 luxThreshold: "Adjustable from 5 lux to 2000 lux",
                 zeroCrossing: "Yes (zero-crossing switching architecture)",
@@ -1017,6 +1161,7 @@
             },
             {
                 catNo: "048452",
+                lp: 4162,
                 mrp: 5412,
                 name: "GREEN-I GI-SSW Standard Surface ON/OFF Presence Sensor",
                 category: "Small, Large & Medium Space",
@@ -1030,6 +1175,8 @@
                 heightNominal: 2.5,
                 heightDisplay: "~2.5 m (recommended 2.2 – 3 m)",
                 detectionAngle: 360,
+                detectionAnglesSupported: [360],
+                detectionAngleDisplay: "360°",
                 detectionShape: "Circular",
                 coverageDiameterM: 14,
                 coverageLengthM: 14,
@@ -1044,7 +1191,8 @@
                 irRemoteCompatible: true,
                 wiringTerminals: "4 terminals; pluggable terminals; 2 x 1.5 mm² or 1 x 2.5 mm²",
                 standbyConsumption: "~0.1 W (no-load consumption)",
-                timeDelay: "10 sec to 30 min (with pulse option)",
+                maxDelayMin: 30,
+                timeDelay: "10 sec to 30 min (up to 60 min via IR remote)",
                 luxThreshold: "Adjustable from 5 to 2000 lux",
                 zeroCrossing: "Yes (relay switches loads at zero crossing)",
                 datasheetPage: 7,
@@ -1052,6 +1200,7 @@
             },
             {
                 catNo: "048458",
+                lp: 6044,
                 mrp: 7858,
                 name: "GREEN-I GI-ISW Wall IP55 ON/OFF Lighting Control Sensor",
                 category: "Small, Medium, Large & Outdoor/Semi-Outdoor",
@@ -1065,6 +1214,8 @@
                 heightNominal: 2.5,
                 heightDisplay: "2.5 m (surface wall mounting)",
                 detectionAngle: 140,
+                detectionAnglesSupported: [140],
+                detectionAngleDisplay: "140°",
                 detectionShape: "Rectangular",
                 coverageDiameterM: 12,
                 coverageLengthM: 14,
@@ -1079,6 +1230,7 @@
                 irRemoteCompatible: true,
                 wiringTerminals: "4 terminals; pluggable terminal; 2 x 1.5 mm² or 1 x 2.5 mm²",
                 standbyConsumption: "~0.1 W (no-load power consumption)",
+                maxDelayMin: 30,
                 timeDelay: "10 seconds to 30 minutes (up to 60 min via remote)",
                 luxThreshold: "5 to 2000 lux adjustable",
                 zeroCrossing: "Yes (relay switches loads at zero crossing)",
@@ -1087,6 +1239,7 @@
             },
             {
                 catNo: "048460",
+                lp: 5852,
                 mrp: 7606,
                 name: "GREEN-I GI-IMW IP55 ON/OFF Lighting Control Sensor",
                 category: "Outdoor / Semi-Outdoor",
@@ -1100,6 +1253,8 @@
                 heightNominal: 2.5,
                 heightDisplay: "2.5 m (surface ceiling mounting)",
                 detectionAngle: 360,
+                detectionAnglesSupported: [360],
+                detectionAngleDisplay: "360°",
                 detectionShape: "Circular",
                 coverageDiameterM: 8,
                 coverageLengthM: 8,
@@ -1114,7 +1269,8 @@
                 irRemoteCompatible: true,
                 wiringTerminals: "4 terminals; pluggable terminal; 2 x 1.5 mm² or 1 x 2.5 mm²",
                 standbyConsumption: "~0.1 W (no-load power consumption)",
-                timeDelay: "10 seconds to 30 minutes (extendable via remote)",
+                maxDelayMin: 30,
+                timeDelay: "10 seconds to 30 minutes (up to 60 min via remote)",
                 luxThreshold: "5 to 2000 lux adjustable",
                 zeroCrossing: "Yes (relay switches loads at zero crossing)",
                 datasheetPage: 8,
@@ -1122,6 +1278,7 @@
             },
             {
                 catNo: "048462",
+                lp: 5482,
                 mrp: 7126,
                 name: "GREEN-I GI-MRW Mini Recessed ON/OFF Lighting Control Sensor",
                 category: "Small, Large & Medium Space",
@@ -1135,6 +1292,8 @@
                 heightNominal: 2.5,
                 heightDisplay: "2.5 m (Recessed, surface ceiling, or luminaire-side mounting)",
                 detectionAngle: 360,
+                detectionAnglesSupported: [360],
+                detectionAngleDisplay: "360°",
                 detectionShape: "Circular",
                 coverageDiameterM: 10,
                 coverageLengthM: 10,
@@ -1149,7 +1308,8 @@
                 irRemoteCompatible: true,
                 wiringTerminals: "Terminal capacity: 1.5 mm², supports auxiliary switch wiring",
                 standbyConsumption: "0.1 W (no-load consumption)",
-                timeDelay: "10 sec to 30 min",
+                maxDelayMin: 30,
+                timeDelay: "10 sec to 30 min (up to 60 min via IR remote)",
                 luxThreshold: "5 to 2000 lux adjustable",
                 zeroCrossing: "Yes (relay switches loads at zero crossing)",
                 datasheetPage: 8,
@@ -1157,6 +1317,7 @@
             },
             {
                 catNo: "048463",
+                lp: 6740,
                 mrp: 8762,
                 name: "GREEN-I GI-MRW-D Mini Recessed DALI Lighting Control Sensor",
                 category: "Small, Large & Medium Space",
@@ -1170,6 +1331,8 @@
                 heightNominal: 2.5,
                 heightDisplay: "2.5 m (Flush recessed, surface ceiling, or luminaire-side mounting)",
                 detectionAngle: 360,
+                detectionAnglesSupported: [360],
+                detectionAngleDisplay: "360°",
                 detectionShape: "Circular",
                 coverageDiameterM: 9,
                 coverageLengthM: 9,
@@ -1184,6 +1347,7 @@
                 irRemoteCompatible: true,
                 wiringTerminals: "Terminal capacity: 1.5 mm²; DALI bus up to 300 m depending on cable size",
                 standbyConsumption: "0.1 W (no-load consumption)",
+                maxDelayMin: 45,
                 timeDelay: "10 sec to 45 min (via trimmer or remote)",
                 luxThreshold: "5 to 2000 lux adjustable",
                 zeroCrossing: "Yes (relay switches loads at zero crossing)",
@@ -1192,6 +1356,7 @@
             },
             {
                 catNo: "048466",
+                lp: 6046,
                 mrp: 7860,
                 name: "GREEN-I GI-CRW Corridor Recessed ON/OFF Lighting Control Sensor",
                 category: "Large & Medium Space (Corridors)",
@@ -1205,6 +1370,8 @@
                 heightNominal: 2.5,
                 heightDisplay: "~2.5 m (recommended for corridor coverage)",
                 detectionAngle: 360,
+                detectionAnglesSupported: [360],
+                detectionAngleDisplay: "360°",
                 detectionShape: "Rectangular",
                 coverageDiameterM: 5,
                 coverageLengthM: 24,
@@ -1219,7 +1386,8 @@
                 irRemoteCompatible: true,
                 wiringTerminals: "4 terminals, pluggable, capacity: 2 x 1.5 mm² or 1 x 2.5 mm²",
                 standbyConsumption: "0.1 W",
-                timeDelay: "10 seconds to 30 minutes (extendable via remote)",
+                maxDelayMin: 30,
+                timeDelay: "10 seconds to 30 minutes (up to 60 min via remote)",
                 luxThreshold: "5 to 2000 lux adjustable",
                 zeroCrossing: "Yes (relay switches loads at zero crossing)",
                 datasheetPage: 9,
@@ -1227,6 +1395,7 @@
             },
             {
                 catNo: "048468",
+                lp: 6064,
                 mrp: 7882,
                 name: "GREEN-I GI-CSW Corridor Surface ON/OFF Lighting Control Sensor",
                 category: "Large & Medium Space (Corridors)",
@@ -1240,6 +1409,8 @@
                 heightNominal: 2.5,
                 heightDisplay: "~2.5 m recommended",
                 detectionAngle: 360,
+                detectionAnglesSupported: [360],
+                detectionAngleDisplay: "360°",
                 detectionShape: "Rectangular",
                 coverageDiameterM: 5,
                 coverageLengthM: 24,
@@ -1254,7 +1425,8 @@
                 irRemoteCompatible: true,
                 wiringTerminals: "4 terminals, pluggable; capacity: 2 x 1.5 mm² or 1 x 2.5 mm²",
                 standbyConsumption: "0.1 W",
-                timeDelay: "10 sec to 30 min (extendable via remote)",
+                maxDelayMin: 30,
+                timeDelay: "10 sec to 30 min (up to 60 min via remote)",
                 luxThreshold: "5 to 2000 lux",
                 zeroCrossing: "Yes (relay switches at zero crossing)",
                 datasheetPage: 10,
@@ -1262,6 +1434,7 @@
             },
             {
                 catNo: "048470",
+                lp: 5298,
                 mrp: 6888,
                 name: "GREEN-I GI-BOW Batten Mount ON/OFF Sensor",
                 category: "Small, Medium, Large, Outdoor & High Ceiling",
@@ -1275,6 +1448,8 @@
                 heightNominal: 2.8,
                 heightDisplay: "Recommended mounting height 2.8 m (2.5 – 4 m)",
                 detectionAngle: 360,
+                detectionAnglesSupported: [360],
+                detectionAngleDisplay: "360°",
                 detectionShape: "Circular",
                 coverageDiameterM: 9,
                 coverageLengthM: 9,
@@ -1289,7 +1464,8 @@
                 irRemoteCompatible: true,
                 wiringTerminals: "4-wire pluggable terminal (Black, Blue, Brown, Grey); capacity 4 x 1 mm²",
                 standbyConsumption: "0.1 W (no-load power consumption)",
-                timeDelay: "Adjustable from 10 seconds to 30 minutes; pulse mode available",
+                maxDelayMin: 30,
+                timeDelay: "10 seconds to 30 minutes (up to 60 min via remote)",
                 luxThreshold: "Adjustable from 5 lux to 2000 lux",
                 zeroCrossing: "Yes – relay output switches loads at the zero crossing",
                 datasheetPage: 10,
@@ -1297,6 +1473,7 @@
             },
             {
                 catNo: "048471",
+                lp: 7578,
                 mrp: 9852,
                 name: "GREEN-I GI-HRW Highbay Recessed ON/OFF Lighting Control Sensor",
                 category: "High Ceiling Areas",
@@ -1310,6 +1487,8 @@
                 heightNominal: 10.0,
                 heightDisplay: "Typically 10 m (Highbay range 6 – 12 m)",
                 detectionAngle: 360,
+                detectionAnglesSupported: [360],
+                detectionAngleDisplay: "360°",
                 detectionShape: "Circular",
                 coverageDiameterM: 26,
                 coverageLengthM: 26,
@@ -1324,7 +1503,8 @@
                 irRemoteCompatible: true,
                 wiringTerminals: "4 terminals, pluggable; 2 x 1.5 mm² or 1 x 2.5 mm²",
                 standbyConsumption: "0.1 W (no-load power consumption)",
-                timeDelay: "10 seconds to 30 minutes",
+                maxDelayMin: 30,
+                timeDelay: "10 seconds to 30 minutes (up to 60 min via remote)",
                 luxThreshold: "5 to 2000 lux",
                 zeroCrossing: "Yes (relay switches at zero crossing)",
                 datasheetPage: 11,
@@ -1332,6 +1512,7 @@
             },
             {
                 catNo: "048473",
+                lp: 7854,
                 mrp: 10210,
                 name: "GREEN-I GI-HRW Highbay Surface ON/OFF Lighting Control Sensor",
                 category: "High Ceiling Areas",
@@ -1345,6 +1526,8 @@
                 heightNominal: 10.0,
                 heightDisplay: "Typically 10 m (Highbay range 6 – 12 m)",
                 detectionAngle: 360,
+                detectionAnglesSupported: [360],
+                detectionAngleDisplay: "360°",
                 detectionShape: "Circular",
                 coverageDiameterM: 26,
                 coverageLengthM: 26,
@@ -1359,7 +1542,8 @@
                 irRemoteCompatible: true,
                 wiringTerminals: "4 terminals, pluggable; 2 x 1.5 mm² or 1 x 2.5 mm²",
                 standbyConsumption: "0.1 W (no-load power consumption)",
-                timeDelay: "10 seconds to 30 minutes",
+                maxDelayMin: 30,
+                timeDelay: "10 seconds to 30 minutes (up to 60 min via remote)",
                 luxThreshold: "5 to 2000 lux",
                 zeroCrossing: "Yes (relay switches at zero crossing)",
                 datasheetPage: 11,
@@ -1367,6 +1551,7 @@
             },
             {
                 catNo: "048932",
+                lp: 21028,
                 mrp: 26916,
                 name: "Stand-Alone PIR 360° High-Ceiling IP55 Motion Sensor",
                 category: "High Ceiling Areas",
@@ -1380,6 +1565,8 @@
                 heightNominal: 10.0,
                 heightDisplay: "Standard 10 m (Highbay ceiling application)",
                 detectionAngle: 360,
+                detectionAnglesSupported: [360],
+                detectionAngleDisplay: "360°",
                 detectionShape: "Circular",
                 coverageDiameterM: 20,
                 coverageLengthM: 20,
@@ -1394,7 +1581,8 @@
                 irRemoteCompatible: true,
                 wiringTerminals: "Terminal block connection",
                 standbyConsumption: "0.8 W",
-                timeDelay: "5 seconds to 59 minutes 59 seconds",
+                maxDelayMin: 60,
+                timeDelay: "5 seconds to 60 minutes",
                 luxThreshold: "5 – 1275 lux adjustable",
                 zeroCrossing: "Yes (zero-crossing relay switching)",
                 datasheetPage: 15,
@@ -1402,6 +1590,7 @@
             },
             {
                 catNo: "048933",
+                lp: 25264,
                 mrp: 32336,
                 name: "Stand-Alone PIR 360°/270° Outdoor & Humid Area IP55 Motion Sensor",
                 category: "Outside & Humid Area (Parking Space)",
@@ -1415,6 +1604,8 @@
                 heightNominal: 2.5,
                 heightDisplay: "Standard 2.5 m (Outdoor wall or ceiling mounting)",
                 detectionAngle: 360,
+                detectionAnglesSupported: [360, 270],
+                detectionAngleDisplay: "360° / 270°",
                 detectionShape: "Rectangular",
                 coverageDiameterM: 8,
                 coverageLengthM: 10,
@@ -1429,7 +1620,8 @@
                 irRemoteCompatible: true,
                 wiringTerminals: "Terminal block connection",
                 standbyConsumption: "0.7 W",
-                timeDelay: "5 seconds to 59 minutes 59 seconds",
+                maxDelayMin: 60,
+                timeDelay: "5 seconds to 60 minutes",
                 luxThreshold: "5 – 1275 lux adjustable",
                 zeroCrossing: "Yes (zero-crossing relay switching)",
                 datasheetPage: 16,
@@ -1437,6 +1629,7 @@
             },
             {
                 catNo: "048942",
+                lp: 6390,
                 mrp: 8180,
                 name: "Mosaic ECO1 PIR 140° IP42 Surface Wall Motion Sensor",
                 category: "Passage Area (Passageways without Natural Light)",
@@ -1450,6 +1643,8 @@
                 heightNominal: 2.5,
                 heightDisplay: "Recommended 2.5 m (Direct surface wall mounting)",
                 detectionAngle: 140,
+                detectionAnglesSupported: [140],
+                detectionAngleDisplay: "140°",
                 detectionShape: "Rectangular",
                 coverageDiameterM: 6,
                 coverageLengthM: 8,
@@ -1464,6 +1659,7 @@
                 irRemoteCompatible: false,
                 wiringTerminals: "3 screw terminals; capacity 1 x 2.5 mm² or 2 x 1.5 mm²",
                 standbyConsumption: "0.75 W",
+                maxDelayMin: 10,
                 timeDelay: "10 seconds to 10 minutes",
                 luxThreshold: "10 – 1275 lux adjustable",
                 zeroCrossing: "No (standard relay switching)",
@@ -1472,6 +1668,7 @@
             },
             {
                 catNo: "048953",
+                lp: 17074,
                 mrp: 21852,
                 name: "Compact PIR 360° Ceiling DALI Dimming Presence Sensor",
                 category: "Working Area (Open Workstation / Small Open Rooms)",
@@ -1485,6 +1682,8 @@
                 heightNominal: 2.8,
                 heightDisplay: "Standard 2.8 m (Ceiling mounting)",
                 detectionAngle: 360,
+                detectionAnglesSupported: [360],
+                detectionAngleDisplay: "360°",
                 detectionShape: "Circular",
                 coverageDiameterM: 9,
                 coverageLengthM: 9,
@@ -1499,7 +1698,8 @@
                 irRemoteCompatible: true,
                 wiringTerminals: "Terminal block connection",
                 standbyConsumption: "0.3 W",
-                timeDelay: "0 to 99 minutes",
+                maxDelayMin: 100,
+                timeDelay: "0 to 100 minutes",
                 luxThreshold: "0 – 1000 lux adjustable",
                 zeroCrossing: "Yes (zero-crossing switching)",
                 datasheetPage: 10,
@@ -1507,6 +1707,7 @@
             },
             {
                 catNo: "048954",
+                lp: 14702,
                 mrp: 18820,
                 name: "Compact PIR 360° Ceiling ON/OFF Presence Sensor",
                 category: "Working Area (Open Workstation / Small Open Rooms)",
@@ -1520,6 +1721,8 @@
                 heightNominal: 2.8,
                 heightDisplay: "Standard 2.8 m (Ceiling mounting)",
                 detectionAngle: 360,
+                detectionAnglesSupported: [360],
+                detectionAngleDisplay: "360°",
                 detectionShape: "Circular",
                 coverageDiameterM: 9,
                 coverageLengthM: 9,
@@ -1534,7 +1737,8 @@
                 irRemoteCompatible: true,
                 wiringTerminals: "Terminal block connection",
                 standbyConsumption: "0.8 W",
-                timeDelay: "0 to 99 minutes",
+                maxDelayMin: 100,
+                timeDelay: "0 to 100 minutes",
                 luxThreshold: "0 – 1000 lux adjustable",
                 zeroCrossing: "Yes (zero-crossing switching)",
                 datasheetPage: 10,
@@ -1542,6 +1746,7 @@
             },
             {
                 catNo: "048959",
+                lp: 23568,
                 mrp: 30168,
                 name: "High-Ceiling ECO2 PIR 360° IP40/IP65 Ceiling Motion Sensor",
                 category: "High Ceiling Areas (Cold Storage / Warehouse / Industrial)",
@@ -1555,6 +1760,8 @@
                 heightNominal: 10.0,
                 heightDisplay: "Up to 15–20 m max (10 m typical high-bay; -30°C to +35°C)",
                 detectionAngle: 360,
+                detectionAnglesSupported: [360],
+                detectionAngleDisplay: "360°",
                 detectionShape: "Circular",
                 coverageDiameterM: 40,
                 coverageLengthM: 40,
@@ -1569,7 +1776,8 @@
                 irRemoteCompatible: true,
                 wiringTerminals: "Terminal capacity 2.5 mm² (3-wire with neutral)",
                 standbyConsumption: "0.85 W",
-                timeDelay: "Adjustable time delay",
+                maxDelayMin: 60,
+                timeDelay: "5 seconds to 60 minutes (via IR remote)",
                 luxThreshold: "0 – 2000 lux adjustable",
                 zeroCrossing: "Yes (zero-crossing relay switching)",
                 datasheetPage: 15,
@@ -1579,6 +1787,7 @@
 
         // Application State
         const state = {
+            lpUnlocked: false,
             discountPercent: 0,
             minMrp: null,
             maxMrp: null,
@@ -1589,6 +1798,8 @@
             minIP: 0,
             sensingTech: "ALL",
             programmable: "ALL",
+            maxDelayMin: "ALL",
+            detectionAngle: "ALL",
             targetHeight: null,
             minDiameter: null,
             sortBy: "cat_asc",
@@ -1614,6 +1825,8 @@
             ipSelect: document.getElementById("ipSelect"),
             techSelect: document.getElementById("techSelect"),
             progBtns: document.querySelectorAll(".prog-btn"),
+            timeDelaySelect: document.getElementById("timeDelaySelect"),
+            angleSelect: document.getElementById("angleSelect"),
             heightRange: document.getElementById("heightRange"),
             heightValueBadge: document.getElementById("heightValueBadge"),
             diameterRange: document.getElementById("diameterRange"),
@@ -1632,13 +1845,15 @@
 
         /**
          * Currency & Net Value Helpers
+         * When lpUnlocked === true, base price for discounts & range filter is LP;
+         * When lpUnlocked === false (Stockist/Retail mode), base price is MRP.
          */
-        function isNumericMrp(mrp) {
-            return typeof mrp === "number" && !isNaN(mrp);
+        function isNumericPrice(val) {
+            return typeof val === "number" && !isNaN(val);
         }
 
         function formatINR(amount) {
-            if (!isNumericMrp(amount)) {
+            if (!isNumericPrice(amount)) {
                 return String(amount);
             }
             return "₹" + Number(amount).toLocaleString("en-IN", {
@@ -1647,75 +1862,136 @@
             });
         }
 
-        function getNetPrice(mrp) {
-            if (!isNumericMrp(mrp)) {
-                return mrp;
+        function getActiveBasePrice(item) {
+            return state.lpUnlocked ? item.lp : item.mrp;
+        }
+
+        function getNetPrice(item) {
+            const base = getActiveBasePrice(item);
+            if (!isNumericPrice(base)) {
+                return base;
             }
             const disc = Math.min(100, Math.max(0, state.discountPercent || 0));
-            return mrp * (1 - disc / 100);
+            return base * (1 - disc / 100);
         }
 
         /**
-         * Mobile Filter Drawer Controls
+         * Project LP Password Modal & Mode Sync
          */
-        function openMobileFilterDrawer() {
-            els.filterSidebar.classList.remove("-translate-x-full");
-            els.mobileFilterBackdrop.classList.remove("hidden");
-            document.body.classList.add("overflow-hidden");
-        }
-
-        function closeMobileFilterDrawer() {
-            els.filterSidebar.classList.add("-translate-x-full");
-            els.mobileFilterBackdrop.classList.add("hidden");
-            document.body.classList.remove("overflow-hidden");
-        }
-
-        /**
-         * Toast Helper
-         */
-        let toastTimeout = null;
-        function showToast(msg) {
-            els.toastMessage.textContent = msg;
-            els.toastBanner.classList.remove("hidden");
-            els.toastBanner.classList.add("flex");
-            if (toastTimeout) clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                els.toastBanner.classList.add("hidden");
-                els.toastBanner.classList.remove("flex");
-            }, 3000);
-        }
-
-        /**
-         * Native Mobile Share API with Clipboard Fallback
-         */
-        async function shareTool() {
-            const shareUrl = window.location.href;
-            const shareData = {
-                title: "Legrand LMS Sensor Selection Tool",
-                text: "Check out the Legrand LMS Sensor Selection Tool (Designed & Developed by Ahmedabad Team) to pick the right occupancy/presence sensor and view official datasheets:",
-                url: shareUrl
-            };
-
-            if (navigator.share) {
-                try {
-                    await navigator.share(shareData);
-                    return;
-                } catch (err) {
-                    if (err && err.name === "AbortError") return;
-                }
-            }
-
-            const tempInput = document.createElement("textarea");
-            tempInput.value = shareUrl;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            document.execCommand("copy");
-            document.body.removeChild(tempInput);
-
-            if (shareUrl.startsWith("file://")) {
-                showToast("Local file path copied! Host on GitHub Pages/Netlify to share via WhatsApp.");
+        function handleLpButtonClick() {
+            if (state.lpUnlocked) {
+                state.lpUnlocked = false;
+                syncPricingModeUI();
+                updateRemoteModalPricing();
+                render();
+                showToast("LP Locked — Switched back to Retail MRP Mode.");
             } else {
-                showToast("Tool link copied to clipboard! Ready to paste & share.");
+                const input = document.getElementById("lpPasswordInput");
+                const err = document.getElementById("lpPasswordError");
+                input.value = "";
+                err.classList.add("hidden");
+                document.getElementById("lpPasswordModal").classList.remove("hidden");
+                setTimeout(() => input.focus(), 50);
+            }
+        }
+
+        function closeLpPasswordModal() {
+            document.getElementById("lpPasswordModal").classList.add("hidden");
+        }
+
+        function submitLpPassword(e) {
+            e.preventDefault();
+            const input = document.getElementById("lpPasswordInput");
+            const err = document.getElementById("lpPasswordError");
+            if (input.value.trim() === LP_ACCESS_PASSWORD) {
+                state.lpUnlocked = true;
+                closeLpPasswordModal();
+                syncPricingModeUI();
+                updateRemoteModalPricing();
+                render();
+                showToast("Project LP Mode Unlocked! Discounts now calculate on LP.");
+            } else {
+                err.classList.remove("hidden");
+                input.select();
+            }
+        }
+
+        function syncPricingModeUI() {
+            const headerBtn = document.getElementById("lpModeHeaderBtn");
+            const headerIcon = document.getElementById("lpModeHeaderIcon");
+            const headerText = document.getElementById("lpModeHeaderText");
+
+            const mobileBtn = document.getElementById("mobileLpModeBtn");
+            const mobileIcon = document.getElementById("mobileLpModeIcon");
+            const mobileText = document.getElementById("mobileLpModeText");
+
+            const banner = document.getElementById("pricingModeBanner");
+            const dot = document.getElementById("pricingModeDot");
+            const title = document.getElementById("pricingModeTitle");
+            const sub = document.getElementById("pricingModeSub");
+            const sidebarBtn = document.getElementById("sidebarLpToggleBtn");
+
+            const discLabel = document.getElementById("discountInputLabel");
+            const rangeLabel = document.getElementById("priceRangeLabel");
+            const sortAsc = document.getElementById("sortPriceAscOpt");
+            const sortDesc = document.getElementById("sortPriceDescOpt");
+
+            if (state.lpUnlocked) {
+                headerBtn.className = "inline-flex items-center justify-center gap-2 min-h-[44px] px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold border border-indigo-400 shadow-sm transition cursor-pointer";
+                headerIcon.className = "fa-solid fa-lock-open";
+                headerText.textContent = "LP Unlocked";
+
+                mobileBtn.className = "min-h-[44px] px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold border border-indigo-500 transition cursor-pointer";
+                mobileIcon.className = "fa-solid fa-lock-open mr-1";
+                mobileText.textContent = "LP On";
+
+                banner.className = "bg-indigo-50 border border-indigo-200 rounded-xl p-2.5 flex items-center justify-between gap-2";
+                dot.className = "w-2 h-2 rounded-full bg-indigo-600 animate-pulse shrink-0";
+                title.className = "text-[11px] font-bold text-indigo-950 truncate";
+                title.textContent = "Project Mode (LP Base)";
+                sub.className = "text-[10px] text-indigo-700 truncate";
+                sub.textContent = "Discount applies on LP";
+                sidebarBtn.className = "shrink-0 px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold shadow-2xs transition cursor-pointer";
+                sidebarBtn.innerHTML = `<i class="fa-solid fa-lock mr-1"></i>Lock LP`;
+
+                discLabel.textContent = "Discount on LP (%)";
+                rangeLabel.textContent = "LP Range (₹)";
+                els.minMrpInput.placeholder = "Min LP";
+                els.maxMrpInput.placeholder = "Max LP";
+                sortAsc.textContent = "LP (Low → High)";
+                sortDesc.textContent = "LP (High → Low)";
+
+                if (state.discountPercent > 0) {
+                    els.toolbarDiscountBadge.textContent = `Discount on LP: ${state.discountPercent}%`;
+                }
+            } else {
+                headerBtn.className = "inline-flex items-center justify-center gap-2 min-h-[44px] px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-semibold border border-slate-700 transition cursor-pointer";
+                headerIcon.className = "fa-solid fa-lock";
+                headerText.textContent = "Project LP";
+
+                mobileBtn.className = "min-h-[44px] px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold border border-amber-200 transition cursor-pointer";
+                mobileIcon.className = "fa-solid fa-lock mr-1";
+                mobileText.textContent = "LP";
+
+                banner.className = "bg-slate-100 border border-slate-200 rounded-xl p-2.5 flex items-center justify-between gap-2";
+                dot.className = "w-2 h-2 rounded-full bg-slate-500 shrink-0";
+                title.className = "text-[11px] font-bold text-slate-800 truncate";
+                title.textContent = "Retail Mode (MRP Base)";
+                sub.className = "text-[10px] text-slate-500 truncate";
+                sub.textContent = "Discount applies on MRP";
+                sidebarBtn.className = "shrink-0 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-[11px] font-bold shadow-2xs transition cursor-pointer";
+                sidebarBtn.innerHTML = `<i class="fa-solid fa-lock text-amber-600 mr-1"></i>LP Mode`;
+
+                discLabel.textContent = "Discount on MRP (%)";
+                rangeLabel.textContent = "MRP Range (₹)";
+                els.minMrpInput.placeholder = "Min MRP";
+                els.maxMrpInput.placeholder = "Max MRP";
+                sortAsc.textContent = "MRP (Low → High)";
+                sortDesc.textContent = "MRP (High → Low)";
+
+                if (state.discountPercent > 0) {
+                    els.toolbarDiscountBadge.textContent = `Discount on MRP: ${state.discountPercent}%`;
+                }
             }
         }
 
@@ -1736,7 +2012,7 @@
                 if (val > 0) {
                     els.discountStatusBadge.textContent = `${val}% Off`;
                     els.discountStatusBadge.className = "font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-600 text-white";
-                    els.toolbarDiscountBadge.textContent = `Discount Applied: ${val}%`;
+                    els.toolbarDiscountBadge.textContent = `Discount on ${state.lpUnlocked ? 'LP' : 'MRP'}: ${val}%`;
                     els.toolbarDiscountBadge.classList.remove("hidden");
                 } else {
                     els.discountStatusBadge.textContent = "0% Off";
@@ -1810,6 +2086,16 @@
                 });
             });
 
+            els.timeDelaySelect.addEventListener("change", (e) => {
+                state.maxDelayMin = e.target.value === "ALL" ? "ALL" : parseInt(e.target.value, 10);
+                render();
+            });
+
+            els.angleSelect.addEventListener("change", (e) => {
+                state.detectionAngle = e.target.value === "ALL" ? "ALL" : parseInt(e.target.value, 10);
+                render();
+            });
+
             // Target Height Range: 1.5 m to 10.0 m (Markers at 1.5m, 6.0m, 10.0m)
             els.heightRange.addEventListener("input", (e) => {
                 const val = parseFloat(e.target.value);
@@ -1849,10 +2135,12 @@
                     closeDatasheetModal();
                     closeCompareModal();
                     closeRemoteModal();
+                    closeLpPasswordModal();
                     closeMobileFilterDrawer();
                 }
             });
 
+            syncPricingModeUI();
             updateRemoteModalPricing();
             render();
         }
@@ -1871,6 +2159,8 @@
             if (state.minIP > 0) count++;
             if (state.sensingTech !== "ALL") count++;
             if (state.programmable !== "ALL") count++;
+            if (state.maxDelayMin !== "ALL") count++;
+            if (state.detectionAngle !== "ALL") count++;
             if (state.targetHeight !== null) count++;
             if (state.minDiameter !== null) count++;
             return count;
@@ -1881,22 +2171,24 @@
          */
         function getFilteredSensors() {
             const results = SENSORS_DATA.filter(sensor => {
-                // 0. MRP Range Filter
+                // 0. Price Range Filter (LP when unlocked, MRP when locked)
                 if (state.minMrp !== null || state.maxMrp !== null) {
-                    if (!isNumericMrp(sensor.mrp)) {
+                    const activePrice = getActiveBasePrice(sensor);
+                    if (!isNumericPrice(activePrice)) {
                         return false;
                     }
-                    if (state.minMrp !== null && sensor.mrp < state.minMrp) {
+                    if (state.minMrp !== null && activePrice < state.minMrp) {
                         return false;
                     }
-                    if (state.maxMrp !== null && sensor.mrp > state.maxMrp) {
+                    if (state.maxMrp !== null && activePrice > state.maxMrp) {
                         return false;
                     }
                 }
 
                 // 1. Keyword / Cat. No. search
                 if (state.search) {
-                    const haystack = `${sensor.catNo} ${sensor.mrp} ${sensor.name} ${sensor.category} ${sensor.sensingTech} ${sensor.loadType} ${sensor.applications.join(" ")}`.toLowerCase();
+                    const lpSearchPart = state.lpUnlocked ? ` ${sensor.lp}` : "";
+                    const haystack = `${sensor.catNo} ${sensor.mrp}${lpSearchPart} ${sensor.name} ${sensor.category} ${sensor.sensingTech} ${sensor.loadType} ${sensor.applications.join(" ")}`.toLowerCase();
                     if (!haystack.includes(state.search)) return false;
                 }
 
@@ -1935,7 +2227,17 @@
                     if (state.programmable === "Manual" && sensor.irRemoteCompatible) return false;
                 }
 
-                // 8. Target Ceiling / Mount Height
+                // 8. Adjustable Time Delay (Whole Minutes Max Rating)
+                if (state.maxDelayMin !== "ALL" && sensor.maxDelayMin !== state.maxDelayMin) {
+                    return false;
+                }
+
+                // 9. Degree of Detection Angle
+                if (state.detectionAngle !== "ALL" && !sensor.detectionAnglesSupported.includes(state.detectionAngle)) {
+                    return false;
+                }
+
+                // 10. Target Ceiling / Mount Height
                 if (state.targetHeight !== null) {
                     if (state.targetHeight < sensor.heightMin || state.targetHeight > sensor.heightMax) {
                         return false;
@@ -1957,13 +2259,17 @@
             return results.sort((a, b) => {
                 switch (state.sortBy) {
                     case "mrp_asc": {
-                        const aVal = isNumericMrp(a.mrp) ? a.mrp : Number.POSITIVE_INFINITY;
-                        const bVal = isNumericMrp(b.mrp) ? b.mrp : Number.POSITIVE_INFINITY;
+                        const aPrice = getActiveBasePrice(a);
+                        const bPrice = getActiveBasePrice(b);
+                        const aVal = isNumericPrice(aPrice) ? aPrice : Number.POSITIVE_INFINITY;
+                        const bVal = isNumericPrice(bPrice) ? bPrice : Number.POSITIVE_INFINITY;
                         return aVal - bVal || a.catNo.localeCompare(b.catNo);
                     }
                     case "mrp_desc": {
-                        const aVal = isNumericMrp(a.mrp) ? a.mrp : Number.NEGATIVE_INFINITY;
-                        const bVal = isNumericMrp(b.mrp) ? b.mrp : Number.NEGATIVE_INFINITY;
+                        const aPrice = getActiveBasePrice(a);
+                        const bPrice = getActiveBasePrice(b);
+                        const aVal = isNumericPrice(aPrice) ? aPrice : Number.NEGATIVE_INFINITY;
+                        const bVal = isNumericPrice(bPrice) ? bPrice : Number.NEGATIVE_INFINITY;
                         return bVal - aVal || a.catNo.localeCompare(b.catNo);
                     }
                     case "height_desc":
@@ -2011,9 +2317,11 @@
             // Build Sensor Cards
             els.sensorsGrid.innerHTML = filtered.map(sensor => {
                 const isCompared = state.compareList.includes(sensor.catNo);
-                const numericPrice = isNumericMrp(sensor.mrp);
+                const activeBase = getActiveBasePrice(sensor);
+                const numericPrice = isNumericPrice(activeBase);
                 const mrpFormatted = formatINR(sensor.mrp);
-                const netFormatted = formatINR(getNetPrice(sensor.mrp));
+                const lpFormatted = formatINR(sensor.lp);
+                const netFormatted = formatINR(getNetPrice(sensor));
                 const hasDiscount = state.discountPercent > 0 && numericPrice;
 
                 const loadBadgeClass = sensor.loadType === "DALI"
@@ -2027,6 +2335,40 @@
                 const coverageText = sensor.detectionShape === "Rectangular"
                     ? `${sensor.coverageDiameterM} × ${sensor.coverageLengthM} m`
                     : `Ø ${sensor.coverageDiameterM} m`;
+
+                const pricingStripHTML = state.lpUnlocked
+                    ? `
+                        <div class="grid grid-cols-3 gap-1.5 bg-indigo-50/80 border border-indigo-200 rounded-lg px-2.5 py-2 mb-3">
+                            <div>
+                                <span class="text-[10px] uppercase font-bold text-slate-500 block leading-none">MRP</span>
+                                <span class="font-mono text-xs font-semibold text-slate-700">${mrpFormatted}</span>
+                            </div>
+                            <div class="text-center border-x border-indigo-200/80 px-1">
+                                <span class="text-[10px] uppercase font-bold text-indigo-800 block leading-none">LP</span>
+                                <span class="font-mono text-xs font-bold ${hasDiscount ? 'line-through text-indigo-400' : 'text-indigo-950'}">${lpFormatted}</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-[10px] uppercase font-bold text-emerald-800 block leading-none">
+                                    Net ${hasDiscount ? `(-${state.discountPercent}%)` : ''}
+                                </span>
+                                <span class="font-mono text-xs font-extrabold text-emerald-700">${netFormatted}</span>
+                            </div>
+                        </div>
+                    `
+                    : `
+                        <div class="flex items-center justify-between gap-2 bg-amber-50/80 border border-amber-200/80 rounded-lg px-3 py-2 mb-3">
+                            <div>
+                                <span class="text-[10px] uppercase font-bold text-amber-800 block leading-none">MRP</span>
+                                <span class="font-mono text-xs sm:text-sm font-bold ${hasDiscount ? 'line-through text-slate-500' : 'text-amber-950'}">${mrpFormatted}</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-[10px] uppercase font-bold text-emerald-800 block leading-none">
+                                    Net Value ${hasDiscount ? `(-${state.discountPercent}%)` : ''}
+                                </span>
+                                <span class="font-mono text-xs sm:text-sm font-extrabold text-emerald-700">${netFormatted}</span>
+                            </div>
+                        </div>
+                    `;
 
                 return `
                 <article class="bg-white rounded-xl border ${isCompared ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-slate-200'} shadow-sm hover:shadow-md transition flex flex-col justify-between overflow-hidden">
@@ -2052,19 +2394,8 @@
                             </label>
                         </div>
 
-                        <!-- Pricing Strip: MRP & Net Value -->
-                        <div class="flex items-center justify-between gap-2 bg-amber-50/80 border border-amber-200/80 rounded-lg px-3 py-2 mb-3">
-                            <div>
-                                <span class="text-[10px] uppercase font-bold text-amber-800 block leading-none">MRP</span>
-                                <span class="font-mono text-xs sm:text-sm font-bold ${hasDiscount ? 'line-through text-slate-500' : 'text-amber-950'}">${mrpFormatted}</span>
-                            </div>
-                            <div class="text-right">
-                                <span class="text-[10px] uppercase font-bold text-emerald-800 block leading-none">
-                                    Net Value ${hasDiscount ? `(-${state.discountPercent}%)` : ''}
-                                </span>
-                                <span class="font-mono text-xs sm:text-sm font-extrabold text-emerald-700">${netFormatted}</span>
-                            </div>
-                        </div>
+                        <!-- Pricing Strip (Retail MRP Mode vs Project LP Mode) -->
+                        ${pricingStripHTML}
 
                         <!-- Sensor Model Title -->
                         <h3 class="text-sm font-bold text-slate-900 leading-snug mb-3 min-h-[2.5rem]">
@@ -2086,35 +2417,33 @@
                                 <span class="font-mono font-semibold text-slate-800">${sensor.heightNominal} m <span class="text-[10px] font-normal text-slate-500">(${sensor.heightMin}–${sensor.heightMax}m)</span></span>
                             </div>
                             <div>
-                                <span class="text-[10px] uppercase font-semibold text-slate-400 block">Coverage (${sensor.detectionAngle}°)</span>
+                                <span class="text-[10px] uppercase font-semibold text-slate-400 block">Coverage (${sensor.detectionAngleDisplay})</span>
                                 <span class="font-mono font-semibold text-emerald-700">${coverageText}</span>
                             </div>
                         </div>
 
-                        <!-- Applications Tags -->
-                        <div>
-                            <span class="text-[10px] uppercase font-semibold text-slate-400 block mb-1.5">Suitable Applications</span>
-                            <div class="flex flex-wrap gap-1">
-                                ${sensor.applications.map(app => {
-                                    const isHighlighted = state.application === app;
-                                    return `<span class="text-[11px] px-2 py-0.5 rounded-md ${isHighlighted ? 'bg-orange-100 text-orange-800 font-bold border border-orange-200' : 'bg-slate-100 text-slate-600'}">${app}</span>`;
-                                }).join("")}
-                            </div>
+                        <!-- Application Tags & Time Delay -->
+                        <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500 mb-2">
+                            <span class="truncate"><i class="fa-regular fa-clock text-slate-400 mr-1"></i>Max Delay: <strong class="text-slate-700">${sensor.maxDelayMin} min</strong></span>
+                            <span class="shrink-0 font-medium ${sensor.irRemoteCompatible ? 'text-emerald-700' : 'text-slate-500'}">
+                                <i class="fa-solid ${sensor.irRemoteCompatible ? 'fa-tv' : 'fa-sliders'} mr-1"></i>${sensor.irRemoteCompatible ? 'IR Remote' : 'Manual'}
+                            </span>
+                        </div>
+                        <div class="flex flex-wrap gap-1">
+                            ${sensor.applications.slice(0, 3).map(app => `<span class="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600">${app}</span>`).join("")}
+                            ${sensor.applications.length > 3 ? `<span class="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-500">+${sensor.applications.length - 3} more</span>` : ""}
                         </div>
                     </div>
 
-                    <!-- Card Action Footer: Quick Specs + Official PDF Datasheet Link -->
-                    <div class="px-4 sm:px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
-                        <button onclick="openDatasheet('${sensor.catNo}')"
-                            class="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold transition cursor-pointer">
-                            <i class="fa-solid fa-table-list text-slate-500"></i>
+                    <!-- Card Action Footer -->
+                    <div class="px-4 sm:px-5 py-3 bg-slate-50 border-t border-slate-100 grid grid-cols-2 gap-2">
+                        <button onclick="openDatasheet('${sensor.catNo}')" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-list-check text-emerald-600"></i>
                             <span>Quick Specs</span>
                         </button>
-                        <a href="${sensor.datasheetUrl}" target="_blank" rel="noopener noreferrer"
-                            class="min-h-[42px] flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-legrand-red text-white text-xs font-bold transition shadow-xs">
-                            <i class="fa-solid fa-file-pdf text-legrand-lime"></i>
-                            <span>Technical Datasheet</span>
-                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px] opacity-80"></i>
+                        <a href="${sensor.datasheetUrl}" target="_blank" rel="noopener noreferrer" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-legrand-red hover:bg-red-700 text-white text-xs font-bold shadow-xs transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-file-pdf"></i>
+                            <span>Datasheet</span>
                         </a>
                     </div>
                 </article>
@@ -2123,7 +2452,7 @@
         }
 
         /**
-         * Reset All Filters
+         * Reset All Filters to Default
          */
         function resetAllFilters() {
             state.discountPercent = 0;
@@ -2136,6 +2465,8 @@
             state.minIP = 0;
             state.sensingTech = "ALL";
             state.programmable = "ALL";
+            state.maxDelayMin = "ALL";
+            state.detectionAngle = "ALL";
             state.targetHeight = null;
             state.minDiameter = null;
 
@@ -2151,6 +2482,8 @@
             els.mountingSelect.value = "ALL";
             els.ipSelect.value = "0";
             els.techSelect.value = "ALL";
+            els.timeDelaySelect.value = "ALL";
+            els.angleSelect.value = "ALL";
             els.heightRange.value = "1.5";
             els.heightValueBadge.textContent = "Any Height";
             els.heightValueBadge.className = "font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200";
@@ -2190,16 +2523,20 @@
             if (!sensor) return;
             state.activeDatasheetSensor = sensor;
 
-            const numericPrice = isNumericMrp(sensor.mrp);
+            const activeBase = getActiveBasePrice(sensor);
+            const numericPrice = isNumericPrice(activeBase);
             const mrpFormatted = formatINR(sensor.mrp);
-            const netFormatted = formatINR(getNetPrice(sensor.mrp));
-            const discLabel = (state.discountPercent > 0 && numericPrice) ? `Net Value (-${state.discountPercent}%)` : "Net Value";
+            const lpFormatted = formatINR(sensor.lp);
+            const netFormatted = formatINR(getNetPrice(sensor));
+            const baseName = state.lpUnlocked ? "LP" : "MRP";
+            const discLabel = (state.discountPercent > 0 && numericPrice) ? `Net on ${baseName} (-${state.discountPercent}%)` : "Net Value";
 
             document.getElementById("dsCatNo").textContent = `CAT. NO. ${sensor.catNo}`;
             document.getElementById("dsPageRef").textContent = `Catalogue Page ${sensor.datasheetPage}`;
             document.getElementById("dsTitle").textContent = sensor.name;
 
-            document.getElementById("dsQuickMrp").textContent = mrpFormatted;
+            document.getElementById("dsQuickBaseLabel").textContent = baseName;
+            document.getElementById("dsQuickMrp").textContent = state.lpUnlocked ? lpFormatted : mrpFormatted;
             document.getElementById("dsQuickNetLabel").textContent = discLabel;
             document.getElementById("dsQuickNet").textContent = netFormatted;
             document.getElementById("dsQuickMount").textContent = sensor.mounting;
@@ -2211,13 +2548,24 @@
                 `<span class="px-2.5 py-1 rounded-md bg-white border border-emerald-200 text-emerald-900 text-xs font-semibold">${app}</span>`
             ).join("");
 
+            const pricingRows = state.lpUnlocked
+                ? [
+                    ["List Price (LP)", `<span class="font-mono font-bold text-indigo-800">${lpFormatted}</span>`],
+                    ["MRP (Incl. of all taxes)", `<span class="font-mono font-semibold text-slate-700">${mrpFormatted}</span>`],
+                    ["Discount Applied (on LP)", `<span class="font-mono font-semibold text-slate-700">${state.discountPercent}%</span>`],
+                    ["Net Project Value", `<span class="font-mono font-extrabold text-emerald-700">${netFormatted}</span>`]
+                ]
+                : [
+                    ["MRP (Incl. of all taxes)", `<span class="font-mono font-bold text-amber-800">${mrpFormatted}</span>`],
+                    ["Discount Applied (on MRP)", `<span class="font-mono font-semibold text-slate-700">${state.discountPercent}%</span>`],
+                    ["Net Retail Value", `<span class="font-mono font-extrabold text-emerald-700">${netFormatted}</span>`]
+                ];
+
             const specRows = [
-                ["MRP (Incl. of all taxes)", `<span class="font-mono font-bold text-amber-800">${mrpFormatted}</span>`],
-                ["Discount Applied", `<span class="font-mono font-semibold text-slate-700">${state.discountPercent}%</span>`],
-                ["Net Value", `<span class="font-mono font-extrabold text-emerald-700">${netFormatted}</span>`],
+                ...pricingRows,
                 ["Product Category", sensor.category],
                 ["Detection Technology", sensor.sensingTech],
-                ["Detection Angle", `${sensor.detectionAngle}°`],
+                ["Detection Angle", sensor.detectionAngleDisplay],
                 ["Area of Detection", sensor.detectionAreaDisplay],
                 ["Control Options", sensor.controlOptions],
                 ["Relay / Bus Output", sensor.relayOutput],
@@ -2262,10 +2610,14 @@
         function copyDatasheetSummary() {
             const s = state.activeDatasheetSensor;
             if (!s) return;
+            const priceLine = state.lpUnlocked
+                ? `LP: ${formatINR(s.lp)} | MRP: ${formatINR(s.mrp)} | Discount on LP: ${state.discountPercent}% | Net Value: ${formatINR(getNetPrice(s))}`
+                : `MRP: ${formatINR(s.mrp)} | Discount on MRP: ${state.discountPercent}% | Net Value: ${formatINR(getNetPrice(s))}`;
+
             const text = [
                 `LEGRAND LMS SENSOR SPECIFICATION`,
                 `Cat. No.: ${s.catNo} | ${s.name}`,
-                `MRP: ${formatINR(s.mrp)} | Discount: ${state.discountPercent}% | Net Value: ${formatINR(getNetPrice(s.mrp))}`,
+                priceLine,
                 `Mounting: ${s.mounting} | Height: ${s.heightDisplay}`,
                 `Load Type: ${s.loadType} | IP Rating: ${s.ipRating}`,
                 `Sensing Tech: ${s.sensingTech} | Angle: ${s.detectionAngle}°`,
@@ -2331,17 +2683,27 @@
             if (state.compareList.length === 0) return;
             const selectedSensors = state.compareList.map(code => SENSORS_DATA.find(s => s.catNo === code));
 
+            const priceFields = state.lpUnlocked
+                ? [
+                    { label: "List Price (LP)", get: s => `<span class="font-mono font-bold text-indigo-800 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">${formatINR(s.lp)}</span>` },
+                    { label: "MRP", get: s => `<span class="font-mono font-semibold text-slate-700">${formatINR(s.mrp)}</span>` },
+                    { label: `Net on LP (${state.discountPercent}% Off)`, get: s => `<span class="font-mono font-extrabold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">${formatINR(getNetPrice(s))}</span>` }
+                ]
+                : [
+                    { label: "MRP", get: s => `<span class="font-mono font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">${formatINR(s.mrp)}</span>` },
+                    { label: `Net on MRP (${state.discountPercent}% Off)`, get: s => `<span class="font-mono font-extrabold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">${formatINR(getNetPrice(s))}</span>` }
+                ];
+
             const fields = [
                 { label: "Model Name", get: s => `<strong class="text-slate-900">${s.name}</strong>` },
-                { label: "MRP", get: s => `<span class="font-mono font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">${formatINR(s.mrp)}</span>` },
-                { label: `Net Value (${state.discountPercent}% Off)`, get: s => `<span class="font-mono font-extrabold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">${formatINR(getNetPrice(s.mrp))}</span>` },
+                ...priceFields,
                 { label: "Official Datasheet", get: s => `<a href="${s.datasheetUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-legrand-red hover:bg-red-700 text-white text-xs font-bold transition"><i class="fa-solid fa-file-pdf"></i> Open PDF</a>` },
                 { label: "Mounting", get: s => s.mounting },
                 { label: "Load Type", get: s => `<span class="font-bold text-emerald-700">${s.loadType}</span>` },
                 { label: "IP Rating", get: s => `<span class="font-mono font-bold">${s.ipRating}</span>` },
                 { label: "Sensing Tech", get: s => s.sensingTech },
                 { label: "Install Height", get: s => s.heightDisplay },
-                { label: "Detection Angle", get: s => `${s.detectionAngle}°` },
+                { label: "Detection Angle", get: s => s.detectionAngleDisplay },
                 { label: "Detection Area", get: s => s.detectionAreaDisplay },
                 { label: "Load Capacity", get: s => s.loadOnOutput },
                 { label: "Configuration", get: s => s.configOption },
@@ -2385,13 +2747,22 @@
 
         function updateRemoteModalPricing() {
             const mrpEl = document.getElementById("remoteMrpDisplay");
+            const lpBoxEl = document.getElementById("remoteLpMiddleBox");
+            const lpEl = document.getElementById("remoteLpDisplay");
             const netLabelEl = document.getElementById("remoteNetLabel");
             const netEl = document.getElementById("remoteNetDisplay");
             if (!mrpEl || !netLabelEl || !netEl) return;
 
             mrpEl.textContent = formatINR(REMOTE_CONFIG.mrp);
-            netLabelEl.textContent = state.discountPercent > 0 ? `Net Value (-${state.discountPercent}%)` : "Net Value";
-            netEl.textContent = formatINR(getNetPrice(REMOTE_CONFIG.mrp));
+            if (state.lpUnlocked) {
+                lpBoxEl.classList.remove("hidden");
+                lpEl.textContent = formatINR(REMOTE_CONFIG.lp);
+                netLabelEl.textContent = state.discountPercent > 0 ? `Net on LP (-${state.discountPercent}%)` : "Net on LP";
+            } else {
+                lpBoxEl.classList.add("hidden");
+                netLabelEl.textContent = state.discountPercent > 0 ? `Net on MRP (-${state.discountPercent}%)` : "Net on MRP";
+            }
+            netEl.textContent = formatINR(getNetPrice(REMOTE_CONFIG));
         }
 
         function openRemoteModal() {
@@ -2404,40 +2775,121 @@
         }
 
         /**
+         * Toast Notification, Mobile Filter Drawer & Share Tool Helpers
+         */
+        let toastTimeout = null;
+        function showToast(message) {
+            if (!els.toastBanner || !els.toastMessage) return;
+            els.toastMessage.textContent = message;
+            els.toastBanner.classList.remove("hidden");
+            els.toastBanner.classList.add("flex");
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                els.toastBanner.classList.add("hidden");
+                els.toastBanner.classList.remove("flex");
+            }, 3000);
+        }
+
+        function openMobileFilterDrawer() {
+            if (els.filterSidebar) {
+                els.filterSidebar.classList.remove("-translate-x-full");
+            }
+            if (els.mobileFilterBackdrop) {
+                els.mobileFilterBackdrop.classList.remove("hidden");
+            }
+            document.body.classList.add("overflow-hidden", "lg:overflow-auto");
+        }
+
+        function closeMobileFilterDrawer() {
+            if (els.filterSidebar) {
+                els.filterSidebar.classList.add("-translate-x-full");
+            }
+            if (els.mobileFilterBackdrop) {
+                els.mobileFilterBackdrop.classList.add("hidden");
+            }
+            document.body.classList.remove("overflow-hidden", "lg:overflow-auto");
+        }
+
+        function shareTool() {
+            const shareData = {
+                title: "Legrand LMS Sensor Selection & Engineering Tool",
+                text: "Filter, compare, and calculate pricing for Legrand LMS occupancy & presence sensors.",
+                url: window.location.href
+            };
+            if (navigator.share && window.location.protocol.startsWith("http")) {
+                navigator.share(shareData).catch(() => {});
+            } else {
+                const tempInput = document.createElement("input");
+                tempInput.value = window.location.href;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand("copy");
+                document.body.removeChild(tempInput);
+                showToast("Tool link copied to clipboard!");
+            }
+        }
+
+        /**
          * Export Filtered Sensors to CSV (Excel Compatible)
          */
         function exportFilteredCSV() {
             const filtered = getFilteredSensors();
-            const headers = [
-                "Cat. No.",
-                "MRP (INR)",
-                "Discount (%)",
-                "Net Value (INR)",
-                "Product / Sensor Type",
-                "Mounting",
-                "Load Type",
-                "IP Rating",
-                "Nominal Height (m)",
-                "Height Range",
-                "Detection Area",
-                "Detection Angle (deg)",
-                "Sensing Technique",
-                "Load Capacity",
-                "Time Delay",
-                "Lux Range",
-                "Zero Crossing",
-                "Applications",
-                "Official Datasheet PDF URL"
-            ];
+            const headers = state.lpUnlocked
+                ? [
+                    "Cat. No.",
+                    "LP (INR)",
+                    "MRP (INR)",
+                    "Discount on LP (%)",
+                    "Net Value on LP (INR)",
+                    "Product / Sensor Type",
+                    "Mounting",
+                    "Load Type",
+                    "IP Rating",
+                    "Nominal Height (m)",
+                    "Height Range",
+                    "Detection Area",
+                    "Detection Angle",
+                    "Sensing Technique",
+                    "Load Capacity",
+                    "Time Delay",
+                    "Lux Range",
+                    "Zero Crossing",
+                    "Applications",
+                    "Official Datasheet PDF URL"
+                ]
+                : [
+                    "Cat. No.",
+                    "MRP (INR)",
+                    "Discount on MRP (%)",
+                    "Net Value on MRP (INR)",
+                    "Product / Sensor Type",
+                    "Mounting",
+                    "Load Type",
+                    "IP Rating",
+                    "Nominal Height (m)",
+                    "Height Range",
+                    "Detection Area",
+                    "Detection Angle",
+                    "Sensing Technique",
+                    "Load Capacity",
+                    "Time Delay",
+                    "Lux Range",
+                    "Zero Crossing",
+                    "Applications",
+                    "Official Datasheet PDF URL"
+                ];
 
             const rows = filtered.map(s => {
-                const netVal = isNumericMrp(s.mrp) ? Number(getNetPrice(s.mrp).toFixed(2)) : `"${s.mrp}"`;
-                const mrpVal = isNumericMrp(s.mrp) ? s.mrp : `"${s.mrp}"`;
+                const netVal = isNumericPrice(getActiveBasePrice(s)) ? Number(getNetPrice(s).toFixed(2)) : `"${getActiveBasePrice(s)}"`;
+                const mrpVal = isNumericPrice(s.mrp) ? s.mrp : `"${s.mrp}"`;
+                const lpVal = isNumericPrice(s.lp) ? s.lp : `"${s.lp}"`;
+                const priceCols = state.lpUnlocked
+                    ? [lpVal, mrpVal, state.discountPercent, netVal]
+                    : [mrpVal, state.discountPercent, netVal];
+
                 return [
                     `"${s.catNo}"`,
-                    mrpVal,
-                    state.discountPercent,
-                    netVal,
+                    ...priceCols,
                     `"${s.name.replace(/"/g, '""')}"`,
                     `"${s.mounting}"`,
                     `"${s.loadType}"`,
@@ -2445,7 +2897,7 @@
                     s.heightNominal,
                     `"${s.heightDisplay}"`,
                     `"${s.detectionAreaDisplay.replace(/"/g, '""')}"`,
-                    s.detectionAngle,
+                    `"${s.detectionAngleDisplay}"`,
                     `"${s.sensingTech}"`,
                     `"${s.loadOnOutput.replace(/"/g, '""')}"`,
                     `"${s.timeDelay}"`,
